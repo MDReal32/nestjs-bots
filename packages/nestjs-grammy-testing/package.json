@@ -68,7 +68,7 @@
   ],
   "scripts": {
     "build": "vite build",
-    "lint": "prettier --check \"src/**/*.ts\" \"entrypoints/**/*.{cjs,js,ts}\" \"*.{cjs,js,json,ts}\" \"README.md\"",
+    "lint": "biome check",
     "prepack": "vite build",
     "typecheck": "tsc --noEmit"
   },
@@ -84,7 +84,6 @@
     "@types/bun": "^1.4.4",
     "@types/node": "^24.19.2",
     "expect": "^30.5.2",
-    "prettier": "^3.10.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "typescript": "^6.0.3",

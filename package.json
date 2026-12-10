@@ -8,27 +8,20 @@
   ],
   "scripts": {
     "build": "nx run-many -t build",
-    "format": "prettier --write .",
-    "lint": "prettier --check .",
+    "format": "biome check --write",
+    "lint": "biome check",
     "test": "nx run-many -t test:jest",
     "typecheck": "nx run-many -t typecheck"
   },
-  "dependencies": {
-    "eslint": "^10.14.0",
-    "typescript-eslint": "^8.72.2"
-  },
   "devDependencies": {
-    "@nx/eslint": "24.0.6",
+    "@biomejs/biome": "2.6.10",
     "@nx/js": "24.0.6",
     "@nx/vite": "24.0.6",
     "@nx/vitest": "24.0.6",
     "@nx/web": "24.0.6",
-    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
     "@vitest/ui": "~5.1.0",
     "jiti": "2.7.0",
     "nx": "24.0.6",
-    "prettier": "^3.10.1",
-    "prettier-plugin-packagejson": "^3.1.0",
     "vite": "^8.3.8",
     "vitest": "~5.1.0"
   },
