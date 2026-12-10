@@ -1,3 +1,17 @@
+## 2.0.0-next.3 (2026-12-10)
+
+### 🚀 Features
+
+- support NestJS 12 and upgrade dependencies to latest ([13001a7](https://github.com/MDReal32/nestjs-bots/commit/13001a7))
+
+### 🧱 Updated Dependencies
+
+- Updated @mdreal/nestjs-grammy to 2.0.0-next.3
+
+### ❤️ Thank You
+
+- MDReal32 @MDReal32
+
 ## 2.0.0-next.2 (2026-11-14)
 
 ### 🚀 Features

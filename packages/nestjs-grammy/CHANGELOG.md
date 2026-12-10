@@ -1,3 +1,23 @@
+## 2.0.0-next.3 (2026-12-10)
+
+### 🚀 Features
+
+- **discord:** add handler decorators and DiscordDecoratorsBinder ([8982581](https://github.com/MDReal32/nestjs-bots/commit/8982581))
+- **bots:** move shared decorators and binder helpers into @mdreal/nestjs-bots ([cf06c2c](https://github.com/MDReal32/nestjs-bots/commit/cf06c2c))
+- **discord:** add @mdreal/nestjs-discord with DiscordModule on createBotsModule ([b2a5682](https://github.com/MDReal32/nestjs-bots/commit/b2a5682))
+- **bots:** add createBotsModule and build TelegramModule on it ([0114ed1](https://github.com/MDReal32/nestjs-bots/commit/0114ed1))
+- **bots:** add @mdreal/nestjs-bots core package with tokens, logging and registry ([93f69a1](https://github.com/MDReal32/nestjs-bots/commit/93f69a1))
+- support NestJS 12 and upgrade dependencies to latest ([13001a7](https://github.com/MDReal32/nestjs-bots/commit/13001a7))
+
+### 🩹 Fixes
+
+- **grammy:** accept webhook requests whose body a parser already read ([4c137f9](https://github.com/MDReal32/nestjs-bots/commit/4c137f9))
+- **grammy:** enforce the webhook secret_token and stop polling on application shutdown ([17f75f8](https://github.com/MDReal32/nestjs-bots/commit/17f75f8))
+
+### ❤️ Thank You
+
+- MDReal32 @MDReal32
+
 ## 2.0.0-next.2 (2026-11-14)
 
 ### 🚀 Features
