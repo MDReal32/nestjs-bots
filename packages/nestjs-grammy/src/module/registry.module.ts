@@ -16,11 +16,13 @@
 import { Global, Module } from "@nestjs/common";
 
 import { TelegramBotsRegistry } from "../registry";
+import { TelegramShutdownHook } from "../runtime";
 
 /**
  * `RegistryModule`
  *
- * A global NestJS module that provides the `TelegramBotsRegistry`.
+ * A global NestJS module that provides the `TelegramBotsRegistry`, and the
+ * `TelegramShutdownHook` that stops every bot on application shutdown.
  *
  * The registry is responsible for tracking all registered bot instances
  * by name, making them accessible across the application.
@@ -30,7 +32,7 @@ import { TelegramBotsRegistry } from "../registry";
  */
 @Global()
 @Module({
-  providers: [TelegramBotsRegistry],
+  providers: [TelegramBotsRegistry, TelegramShutdownHook],
   exports: [TelegramBotsRegistry]
 })
 export class RegistryModule {}

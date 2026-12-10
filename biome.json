@@ -1,19 +1,20 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "root": true,
   "vcs": {
     "enabled": true,
     "clientKind": "git",
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/build", "!**/dist", "!**/coverage", "!**/CHANGELOG.md", "!.yarn", "!.idea", "!.agents"]
+    "includes": ["**", "!**/build", "!**/dist", "!**/coverage", "!**/CHANGELOG.md", "!.claude", "!.idea"]
   },
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
     "indentWidth": 2,
-    "lineWidth": 120,
-    "lineEnding": "lf"
+    "lineEnding": "lf",
+    "lineWidth": 120
   },
   "javascript": {
     "parser": {
@@ -22,9 +23,8 @@
     "formatter": {
       "quoteStyle": "double",
       "quoteProperties": "preserve",
-      "trailingCommas": "none",
       "arrowParentheses": "asNeeded",
-      "semicolons": "always"
+      "trailingCommas": "none"
     }
   },
   "json": {
@@ -32,15 +32,21 @@
       "trailingCommas": "none"
     }
   },
+  "markdown": {
+    "formatter": {
+      "lineWidth": 120,
+      "proseWrap": "preserve"
+    }
+  },
   "linter": {
     "enabled": true,
     "rules": {
       "preset": "recommended",
-      "style": {
-        "useImportType": "off"
-      },
       "complexity": {
         "noStaticOnlyClass": "off"
+      },
+      "style": {
+        "useImportType": "off"
       }
     }
   },
@@ -56,14 +62,15 @@
               ":BLANK_LINE:",
               [":PACKAGE:", "!@*/**"],
               ":BLANK_LINE:",
-              ["@*/**", "!@/**"],
+              "@*/**",
               ":BLANK_LINE:",
               ":ALIAS:",
               ":BLANK_LINE:",
               ":PATH:"
             ]
           }
-        }
+        },
+        "useSortedPackageJson": "on"
       }
     }
   }

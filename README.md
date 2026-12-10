@@ -1,39 +1,52 @@
-# @mdreal/nestjs-grammy
+<h1 align="center">NestJS Bots</h1>
 
-[![npm version](https://img.shields.io/npm/v/@mdreal/nestjs-grammy)](https://www.npmjs.com/package/@mdreal/nestjs-grammy)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](./LICENSE)
-[![Downloads](https://img.shields.io/npm/dw/@mdreal/nestjs-grammy)](https://www.npmjs.com/package/@mdreal/nestjs-grammy)
+<p align="center">
+  <b>Build Telegram and Discord bots the NestJS way.</b><br>
+  Register bots as modules, write handlers as decorated methods of your providers, inject anything,<br>
+  and test it all without a token. One shared core, so every platform works the same way.
+</p>
 
-> Build **Telegram bots** with **NestJS** ergonomics and **[grammY](https://grammy.dev/)** power — fully typed, decorator-driven, and test-ready.
+<p align="center">
+  <a href="https://github.com/MDReal32/nestjs-bots/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MDReal32/nestjs-bots/actions/workflows/ci.yml/badge.svg?branch=master"></a>
+  <img alt="NestJS 10, 11, 12" src="https://img.shields.io/badge/NestJS-10%20%7C%2011%20%7C%2012-e0234e">
+  <img alt="Telegram via grammY" src="https://img.shields.io/badge/Telegram-grammY-26a5e4">
+  <img alt="Discord via discord.js" src="https://img.shields.io/badge/Discord-discord.js-5865f2">
+  <img alt="Node.js 22+" src="https://img.shields.io/badge/node-%E2%89%A522-5fa04e">
+  <img alt="Written in TypeScript" src="https://img.shields.io/badge/written%20in-TypeScript-3178c6">
+  <a href="./LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-2ea44f"></a>
+</p>
 
-`@mdreal/nestjs-grammy` wraps grammY in an idiomatic [NestJS](https://nestjs.com) module. Register bots as
-dynamic modules, write handlers with decorators, and inject bot/API instances anywhere with normal DI. A
-companion package, [`@mdreal/nestjs-grammy-testing`](packages/nestjs-grammy-testing), lets you test handlers
-against a mock Telegram API — no network, no real token.
+<p align="center">
+  <a href="#packages"><b>Packages</b></a> ·
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="#one-way-of-working"><b>One way of working</b></a> ·
+  <a href="#how-it-fits-together"><b>Architecture</b></a> ·
+  <a href="#development"><b>Development</b></a> ·
+  <a href="#releases"><b>Releases</b></a> ·
+  <a href="#contributing"><b>Contributing</b></a>
+</p>
 
-## Contents
+## Why
 
-- [Installation](#installation)
-- [Quick start](#quick-start)
-- [Features](#features)
-- [Multiple bots](#multiple-bots)
-- [Conversations](#conversations)
-- [Dependency injection](#dependency-injection)
-- [Configuration](#configuration)
-- [Testing](#testing)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [License](#license)
+Bot libraries such as [grammY](https://grammy.dev) and [discord.js](https://discord.js.org) are great at talking to
+their platform. Inside a NestJS app, though, you still end up wiring them by hand: creating clients, passing them
+around, registering handlers, stopping them on shutdown and faking them in tests.
 
-## Installation
+NestJS Bots does that wiring for you. Each platform package turns its library into a Nest module. Handlers are
+methods of ordinary providers, bots are injected by name, and every bot can be tested without the network. All the
+packages build on one core, so what you learn for Telegram also works for Discord.
 
-```bash
-npm install @mdreal/nestjs-grammy
-# peer dependencies (required in your app)
-npm install @nestjs/common @nestjs/core reflect-metadata
-```
+## Packages
 
-> Any package manager works (npm, yarn, pnpm, bun) — swap `npm install` for your tool of choice.
+| Package                                                             | Version                                                                                                                                                 | What it is for                                                                        |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [`@mdreal/nestjs-grammy`](packages/nestjs-grammy)                   | [![npm](https://img.shields.io/npm/v/@mdreal/nestjs-grammy?color=cb3837&label=)](https://www.npmjs.com/package/@mdreal/nestjs-grammy)                   | **Telegram bots** with grammY: commands, messages, keyboards, conversations, webhooks |
+| [`@mdreal/nestjs-grammy-testing`](packages/nestjs-grammy-testing)   | [![npm](https://img.shields.io/npm/v/@mdreal/nestjs-grammy-testing?color=cb3837&label=)](https://www.npmjs.com/package/@mdreal/nestjs-grammy-testing)   | **Testing Telegram bots**: updates through the real pipeline, recorded API calls      |
+| [`@mdreal/nestjs-discord`](packages/nestjs-discord)                 | [![npm](https://img.shields.io/npm/v/@mdreal/nestjs-discord?color=cb3837&label=)](https://www.npmjs.com/package/@mdreal/nestjs-discord)                 | **Discord bots** with discord.js: slash commands, components, events                  |
+| [`@mdreal/nestjs-discord-testing`](packages/nestjs-discord-testing) | [![npm](https://img.shields.io/npm/v/@mdreal/nestjs-discord-testing?color=cb3837&label=)](https://www.npmjs.com/package/@mdreal/nestjs-discord-testing) | **Testing Discord bots**: simulated interactions on an in-memory Discord API          |
+| [`@mdreal/nestjs-bots`](packages/nestjs-bots)                       | [![npm](https://img.shields.io/npm/v/@mdreal/nestjs-bots?color=cb3837&label=)](https://www.npmjs.com/package/@mdreal/nestjs-bots)                       | **The shared core**, for adding a platform. Apps get it through a platform package    |
+
+Each package's README is its full documentation.
 
 ### grammY 2.0 preview (`next`)
 
@@ -66,285 +79,223 @@ Installing `grammy` under the same alias keeps a single grammY copy, so `import 
 
 ## Quick start
 
-**1. Register a bot** with `TelegramModule.forRoot()`:
+Install the package for your platform, register a bot, and decorate a method. The two platforms look the same:
+
+<table>
+  <tr>
+    <th width="50%">Telegram</th>
+    <th width="50%">Discord</th>
+  </tr>
+  <tr>
+    <td valign="top">
+
+```bash
+npm install @mdreal/nestjs-grammy
+```
 
 ```ts
-import { TelegramModule } from "@mdreal/nestjs-grammy";
-import { Module } from "@nestjs/common";
-
-import { BotHandlers } from "./bot.handlers";
-
 @Module({
   imports: [
     TelegramModule.forRoot({
-      name: "mybot",
-      token: process.env.TELEGRAM_TOKEN!,
-      mode: "auto", // "auto" | "polling" | "webhook"
-      logging: true
+      name: "main",
+      token: process.env.TELEGRAM_TOKEN!
     })
   ],
-  providers: [BotHandlers]
+  providers: [Handlers]
 })
 export class AppModule {}
-```
-
-**2. Write handlers** as normal injectable providers:
-
-```ts
-import type { Context } from "grammy";
-
-import { Command, Help, Start } from "@mdreal/nestjs-grammy";
-import { Injectable } from "@nestjs/common";
 
 @Injectable()
-export class BotHandlers {
-  @Start({ description: "Start the bot" })
-  async onStart(ctx: Context) {
-    await ctx.send("Welcome to the bot!");
-  }
-
-  @Help({ description: "Show help" })
-  async onHelp(ctx: Context) {
-    await ctx.send("Available commands: /start, /help");
-  }
-
-  @Command("secret", { description: "Admin only", isHidden: true })
-  async onSecret(ctx: Context) {
-    await ctx.send("Shh.");
+export class Handlers {
+  @Command("ping", { description: "Ping" })
+  async ping(ctx: Context) {
+    await ctx.send("pong");
   }
 }
 ```
 
-That's it. Non-hidden commands are automatically registered with Telegram via `setMyCommands()` at bootstrap.
+  </td>
+    <td valign="top">
 
-## Features
-
-- **Dynamic module** — register one or many bots with `TelegramModule.forRoot()` / `forRootAsync()`.
-- **Multiple bots** — run any number of bots in one app, each isolated by name and `@Scope`.
-- **Decorator-based handlers** — `@Command`, `@Start`, `@Help`, `@Hears`, `@On`, `@Use`, `@KeyboardCallback`, and `@Conversation`.
-- **Dependency injection** — inject instances with `@InjectBot`, `@InjectApi`, `@InjectWebhook`, `@InjectOptions`.
-- **Auto-wiring** — handlers are discovered and bound at bootstrap via Nest's `DiscoveryService`; no manual plumbing.
-- **Flexible runtime** — per-bot polling or webhook mode, plus grammY plugins, custom middlewares, logging, and rate limiting.
-- **First-class testing** — a dedicated package to unit-test handlers without the Telegram API.
-
-## Multiple bots
-
-Register several bots and use `@Scope` to bind a handler class to a specific one:
+```bash
+npm install @mdreal/nestjs-discord discord.js
+```
 
 ```ts
-import type { Context } from "grammy";
-
-import { Command, Scope } from "@mdreal/nestjs-grammy";
-import { Injectable, Module } from "@nestjs/common";
-
 @Module({
   imports: [
-    TelegramModule.forRoot({ name: "alpha", token: process.env.TG_ALPHA! }),
-    TelegramModule.forRoot({ name: "beta", token: process.env.TG_BETA! })
-  ]
+    DiscordModule.forRoot({
+      name: "main",
+      token: process.env.DISCORD_TOKEN!,
+      intents: [DiscordModule.IntentBits.Guilds]
+    })
+  ],
+  providers: [Handlers]
 })
 export class AppModule {}
 
 @Injectable()
-@Scope("beta") // binds only to the "beta" bot
-export class BetaHandlers {
-  @Command("ping")
-  async onPing(ctx: Context) {
-    await ctx.send("pong from beta bot");
+export class Handlers {
+  @SlashCommand({ name: "ping", description: "Ping" })
+  async ping(@Ctx() interaction: ChatInputCommandInteraction) {
+    await interaction.reply("pong");
   }
 }
 ```
 
-## Conversations
+  </td>
+  </tr>
+  <tr>
+    <td><a href="packages/nestjs-grammy/README.md#quick-start">Telegram quick start →</a></td>
+    <td><a href="packages/nestjs-discord/README.md#quick-start">Discord quick start →</a></td>
+  </tr>
+</table>
 
-Conversational flows use the optional [`@grammyjs/conversations`](https://grammy.dev/plugins/conversations) peer
-dependency:
+A working Telegram app lives in [`samples/simple-usage`](samples/simple-usage), with the same tests run under Jest,
+Vitest, Bun and node:test.
+
+## One way of working
+
+Whatever the platform, these work the same way, because they come from the
+[shared core](packages/nestjs-bots):
+
+|                             |                                                                                                                            |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **Bots are modules**        | `forRoot()` and `forRootAsync()` register a named bot, so config can come from `ConfigService` or any provider.            |
+| **Many bots, one app**      | Register as many bots as you like. `@Scope("name")` and `@Scopes([...])` decide which bot runs a class's handlers.         |
+| **Handlers are providers**  | Any `@Injectable()` can hold handlers, with constructor injection like the rest of your app.                               |
+| **Shared decorators**       | `@Hears` for message text, `@Use` for middlewares, `@Ctx()` and `@Args()` for handler arguments.                           |
+| **Inject by name**          | `@InjectBot("main")` on Telegram, `@InjectClient("main")` on Discord, plus each bot's API and options.                     |
+| **Mistakes fail early**     | Unsupported or half-decorated parameters, duplicate bots and conflicting commands fail at bootstrap.                       |
+| **Clean lifecycle**         | Bots start before your app is ready, and `app.close()` stops them.                                                         |
+| **Testable without tokens** | Each platform has a testing package that runs your real handlers without the network, with matchers for what the bot sent. |
+| **Platform types**          | Options and contexts use grammY's and discord.js's own types, so their docs apply as they are.                             |
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  app["Your NestJS app"]
+
+  subgraph platforms ["Platform packages"]
+    grammy["@mdreal/nestjs-grammy"]
+    discord["@mdreal/nestjs-discord"]
+  end
+
+  subgraph testing ["Testing packages"]
+    grammyTesting["@mdreal/nestjs-grammy-testing"]
+    discordTesting["@mdreal/nestjs-discord-testing"]
+  end
+
+  core["@mdreal/nestjs-bots<br/>module factory · registry · shared decorators · binder helpers"]
+
+  app --> grammy
+  app --> discord
+  app -. tests .-> grammyTesting
+  app -. tests .-> discordTesting
+  grammyTesting --> grammy
+  discordTesting --> discord
+  grammy --> core
+  discord --> core
+  grammy --> grammyLib["grammY"]
+  discord --> discordLib["discord.js"]
+```
+
+- **The core** knows nothing about any platform. It provides the module factory behind `forRoot`, the bot registry,
+  the shared decorators, and the binder helpers that turn decorated methods into handlers.
+- **A platform package** adds what is specific to its platform: starting the bot, its own decorators (`@Command`,
+  `@SlashCommand`, `@Button`, …), its injection tokens and its runtime.
+- **A testing package** swaps the network for an in-memory fake, and keeps the rest of the platform package as it is.
+
+Want another platform? The [core's README](packages/nestjs-bots) shows how one is built.
+
+## Repository layout
+
+```
+packages/
+  nestjs-bots              the shared core: module factory, registry, shared decorators, binder helpers
+  nestjs-grammy            Telegram bots with grammY
+  nestjs-grammy-testing    testing toolkit for nestjs-grammy
+  nestjs-discord           Discord bots with discord.js
+  nestjs-discord-testing   testing toolkit for nestjs-discord
+samples/
+  simple-usage             a Telegram bot app, tested with Jest, Vitest, Bun and node:test
+.github/workflows/ci.yml   checks on Node 22 and 24, and the release job
+```
+
+## Development
+
+An [Nx](https://nx.dev) workspace with Yarn 4 workspaces and [Biome](https://biomejs.dev). You need Node.js 22 or
+later, and Corepack for Yarn.
 
 ```bash
-npm install @grammyjs/conversations
+corepack enable
+yarn install
+
+yarn nx run-many -t build typecheck lint test           # every package
+yarn nx run-many -t test:jest test:vitest test:node     # the sample app's suites
+yarn nx run nestjs-discord:test                         # one project
+yarn format                                             # Biome: format and fix
 ```
 
-Mark any method with `@Conversation()` — the module installs the `conversations()` middleware and registers the
-handler with `createConversation()` automatically at bootstrap:
+<details>
+<summary><b>What CI checks</b></summary>
 
-```ts
-import type { Context } from "grammy";
+Every pull request and every push to `master` runs on Node 22 and 24:
 
-import type { Conversation as Conv, ConversationFlavor } from "@grammyjs/conversations";
-import { Conversation, Start } from "@mdreal/nestjs-grammy";
-import { Injectable } from "@nestjs/common";
+- build, typecheck, lint and test for every package;
+- the sample app's Vitest and node:test suites;
+- its Jest suite on Node 24 only, because NestJS 12 is ESM-only and Jest can load ESM from CommonJS only on Node 24.9
+  or later.
 
-type MyContext = ConversationFlavor<Context>;
+</details>
 
-@Injectable()
-export class BotHandlers {
-  @Start()
-  async onStart(ctx: MyContext) {
-    await ctx.conversation.enter("collect");
-  }
+<details>
+<summary><b>Repository rules</b></summary>
 
-  @Conversation("collect")
-  async collect(conversation: Conv<MyContext>, ctx: MyContext) {
-    await ctx.send("What is your name?");
-    const { message } = await conversation.waitFor("message:text");
-    await ctx.send(`Hello, ${message.text}!`);
-  }
-}
-```
+[`RULES.md`](RULES.md) governs code structure and style: one exported entity per file, no `any` where a type can be
+named, failing closed, and explicit boundaries between the core, each platform and its library.
 
-Need persistent conversation storage or other plugin options? Pass them via the `conversations` module option —
-they are forwarded straight to `conversations()`:
+</details>
 
-```ts
-TelegramModule.forRoot({
-  name: "mybot",
-  token: process.env.TELEGRAM_TOKEN!,
-  conversations: {
-    storage: {
-      /* e.g. a MongoDB / Redis storage adapter */
-    }
-  }
-});
-```
+## Releases
 
-> The `@Conversation` name (e.g. `"collect"`) must match the string passed to `ctx.conversation.enter("collect")`.
-> If no name is given, the method name is used.
+Each package is versioned and published on its own, with [Nx Release](https://nx.dev/features/manage-releases):
 
-## Dependency injection
-
-```ts
-import type { Api, Bot } from "grammy";
-
-import { InjectApi, InjectBot } from "@mdreal/nestjs-grammy";
-import { Injectable } from "@nestjs/common";
-
-@Injectable()
-export class BotService {
-  constructor(
-    @InjectBot("mybot") private readonly bot: Bot,
-    @InjectApi("mybot") private readonly api: Api
-  ) {}
-
-  async notify(chatId: number, message: string) {
-    await this.api.sendMessage(chatId, message);
-  }
-}
-```
-
-## Configuration
-
-Every option accepted by `TelegramModule.forRoot()` (and the `useFactory` result of `forRootAsync()`):
-
-```ts
-TelegramModule.forRoot({
-  name: "mybot", // unique bot name (required)
-  token: "...", // BotFather token (required)
-  mode: "auto", // "auto" | "polling" | "webhook"
-  apiPlugins: [], // grammY API plugins (api => void)
-  rateLimit: {}, // in-memory rate limiting
-  middlewares: [], // custom grammY middlewares
-  polling: {}, // grammY PollingOptions
-  webhook: { url: "" }, // webhook options
-  conversations: {}, // options forwarded to @grammyjs/conversations
-  logging: true, // enable the NestJS logger
-  onError: err => {}, // error boundary callback
-  onStart: info => {} // called when the bot starts
-});
-```
-
-Use `forRootAsync()` when options depend on other providers (e.g. `ConfigService`).
-
-## Testing
-
-Test handlers and conversations without touching the real Telegram API using
-[`@mdreal/nestjs-grammy-testing`](packages/nestjs-grammy-testing): a mock Telegram API, a `GrammyTestingModule`
-for isolated handler tests (or attaching to a real `AppModule`), and semantic matchers like
-`toHaveHandledCommand` and `toHaveRepliedWithText`.
-
-```bash
-npm install -D @mdreal/nestjs-grammy-testing
-```
-
-Register the matchers once in your test-runner setup file. Each runner has its own entry — `vitest`, `jest`,
-`bun`, `playwright`, or `expect` (for node:test and others):
-
-```ts
-// vitest.setup.ts (add to test.setupFiles) — or jest.setup.ts, bun, etc.
-import "@mdreal/nestjs-grammy-testing/vitest";
-```
-
-Then write plain NestJS tests:
-
-```ts
-import { GrammyBotTester, GrammyTestingModule } from "@mdreal/nestjs-grammy-testing";
-import { Module } from "@nestjs/common";
-import { Test } from "@nestjs/testing";
-
-import { BotHandlers } from "./bot.handlers";
-
-@Module({ providers: [BotHandlers] })
-class BotHandlersModule {}
-
-it("replies to /start", async () => {
-  const moduleRef = await Test.createTestingModule({
-    imports: [
-      GrammyTestingModule.forRoot({
-        imports: [BotHandlersModule],
-        botName: "default",
-        token: "test-token"
-      })
-    ]
-  }).compile();
-
-  await moduleRef.init();
-
-  const tester = moduleRef.get(GrammyBotTester);
-  await tester.sendCommand("start");
-
-  expect(tester).toHaveHandledCommand("start");
-  expect(tester).toHaveRepliedWithText("Welcome to the bot!");
-
-  await moduleRef.close();
-});
-```
-
-See the [testing package README](packages/nestjs-grammy-testing/README.md) for the full guide — multi-bot
-testing, provider overrides, raw update factories, and per-runner setup.
+- **From commits:** a push to `master` releases every package that changed, with the bump derived from
+  [Conventional Commits](https://www.conventionalcommits.org) (`fix:` → patch, `feat:` → minor, breaking → major;
+  `0.x` packages bump one level lower). Packages that depend on a released one follow.
+- **Tags and changelogs:** each release is tagged `<package>@<version>` and gets an entry in the package's
+  `CHANGELOG.md`.
+- **By hand:** the CI workflow can also be run manually, with a `specifier` (e.g. `minor` or `2.0.0`), a list of
+  `projects`, and a `dry-run` switch to preview.
+- **Safe to re-run:** publishing skips versions already on npm, so a failed publish is fixed by running the workflow
+  again.
 
 ## Roadmap
 
-**Implemented**
+Ideas for the Telegram module, open for discussion:
 
-- Core decorators (`@Command`, `@Start`, `@Help`, `@Hears`, `@On`, `@Use`, `@KeyboardCallback`) with auto-registered commands
-- Multi-bot support with `@Scope` / `@Scopes`
-- Injection helpers (`@InjectBot`, `@InjectApi`, `@InjectWebhook`, `@InjectOptions`)
-- Auto-binding via `DiscoveryService`
-- `@Conversation()` with configurable `conversations` options (storage, plugins, hooks)
+- `@AdminOnly()`: restrict handlers to configured admin user IDs.
+- `@PrivateChat()` and `@GroupChat()`: run handlers only in some chat types.
+- `@Throttle(ms)`: per-user throttling against spam.
+- `@Alias("...")`: several triggers for one command.
+- `@Fallback()`: a catch-all for unrecognized input.
+- An automatic `/help` listing the registered commands.
+- A `nest g handler` generator, and starter projects.
 
-**Planned**
-
-- `@AdminOnly()` — restrict handlers to configured admin user IDs
-- `@PrivateChat()` / `@GroupChat()` — run handlers only in specific chat types
-- `@Throttle(ms)` — per-user throttling for spam control
-- `@Alias("...")` — multiple triggers for one command
-- `@Fallback()` — catch-all handler for unrecognized input
-- Auto-generated `/help` that aggregates registered commands (today `@Help()` is only a handler shorthand for `@Command("help")`)
-- CLI generator (`nest g handler`) and graceful shutdown hooks (a manual `stop()` exists; Nest-lifecycle integration is pending)
-
-## Documentation & references
-
-- [`@mdreal/nestjs-grammy` docs](packages/nestjs-grammy/README.md) — core module reference
-- [`@mdreal/nestjs-grammy-testing` docs](packages/nestjs-grammy-testing/README.md) — testing guide
-- [Migration guide](MIGRATION.md) — moving from 1.x to the grammY 2.0 preview (`next`)
-- [`samples/simple-usage`](samples/simple-usage) — minimal working example app
-- [grammY documentation](https://grammy.dev/) — bot API & middleware
-- [NestJS documentation](https://docs.nestjs.com/) — framework fundamentals
+Something else in mind? [Open an issue](https://github.com/MDReal32/nestjs-bots/issues/new).
 
 ## Contributing
 
-Contributions, issues, and feature requests are welcome. Please open an issue to discuss ideas before submitting
-a PR.
+Bug reports, ideas and pull requests are welcome.
+
+- **Bugs and feature requests:** [Issues](https://github.com/MDReal32/nestjs-bots/issues/new). For a larger change,
+  open an issue first to discuss it.
+- **Code:** follow [`RULES.md`](RULES.md), and run the checks in [Development](#development) before opening a pull
+  request. Write commits as [Conventional Commits](https://www.conventionalcommits.org): they decide the next
+  release.
 
 ## License
 
-Licensed under the [Apache License 2.0](./LICENSE). Copyright © 2025 [MDReal](https://github.com/mdreal).
+[Apache License 2.0](./LICENSE). Copyright © 2025 [MDReal](https://github.com/MDReal32).

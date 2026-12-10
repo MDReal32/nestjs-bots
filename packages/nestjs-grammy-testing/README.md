@@ -1,29 +1,52 @@
-# @mdreal/nestjs-grammy-testing
+<h1 align="center">@mdreal/nestjs-grammy-testing</h1>
 
-Testing utilities for applications built with `@mdreal/nestjs-grammy`.
+<p align="center">
+  <b>Test your NestJS Telegram bots without Telegram.</b><br>
+  Send updates through the real grammY pipeline of <code>@mdreal/nestjs-grammy</code>,<br>
+  and assert on what the bot did with matchers that read like the behavior you expect.
+</p>
 
-This package is a thin test layer over:
+<p align="center">
+  <a href="https://www.npmjs.com/package/@mdreal/nestjs-grammy-testing"><img alt="npm version" src="https://img.shields.io/npm/v/@mdreal/nestjs-grammy-testing?color=cb3837&label=npm"></a>
+  <a href="https://github.com/MDReal32/nestjs-bots/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MDReal32/nestjs-bots/actions/workflows/ci.yml/badge.svg?branch=master"></a>
+  <a href="https://www.npmjs.com/package/@mdreal/nestjs-grammy-testing"><img alt="Downloads" src="https://img.shields.io/npm/dw/@mdreal/nestjs-grammy-testing?color=555"></a>
+  <img alt="Vitest, Jest, Bun, Playwright, node:test" src="https://img.shields.io/badge/runners-Vitest%20%7C%20Jest%20%7C%20Bun%20%7C%20Playwright%20%7C%20node%3Atest-6e9f18">
+  <img alt="Node.js" src="https://img.shields.io/node/v/@mdreal/nestjs-grammy-testing?color=5fa04e">
+  <a href="./LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-2ea44f"></a>
+</p>
 
-- `@nestjs/testing`
-- NestJS dependency injection
-- the real `@mdreal/nestjs-grammy` registration/discovery flow
-- grammY `Update`, `Context`, middleware, and `Bot#handleUpdate`
+<p align="center">
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="#test-the-real-appmodule"><b>Real AppModule</b></a> ·
+  <a href="#sending-updates"><b>Sending updates</b></a> ·
+  <a href="#matchers"><b>Matchers</b></a> ·
+  <a href="#troubleshooting"><b>Troubleshooting</b></a> ·
+  <a href="https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-grammy"><b>nestjs-grammy</b></a>
+</p>
 
-It is not a fake Telegram framework. It helps tests send Telegram-style updates into the same grammY bot pipeline that the runtime package registers.
+## Features
 
-## Installation
+|                          |                                                                                                                   |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| **The real pipeline**    | Updates go through `bot.handleUpdate`, so registration, discovery, middlewares and handlers run as in production. |
+| **No token, no network** | Bot API calls are recorded instead of sent.                                                                       |
+| **Two ways in**          | Test a few handlers in isolation, or attach to the bots of your real `AppModule`.                                 |
+| **Behavior matchers**    | `toHaveRepliedWithText`, `toHaveSentInlineKeyboard`, `toHaveAnsweredCallbackQuery` and 39 more.                   |
+| **Any test runner**      | One import for Vitest, Jest, Bun or Playwright, and the standalone `expect` for node:test, Mocha and others.      |
+| **Several bots**         | One tester per bot, found by name.                                                                                |
+
+## Quick start
+
+### 1. Install
 
 ```bash
-pnpm add -D @mdreal/nestjs-grammy-testing @nestjs/testing
+npm install --save-dev @mdreal/nestjs-grammy-testing @nestjs/testing
 ```
 
-Required peers:
+It needs `@mdreal/nestjs-grammy` 1 or later, `@nestjs/testing` 10, 11 or 12, and your test runner, or the
+standalone `expect` package.
 
-```bash
-pnpm add @mdreal/nestjs-grammy grammy @nestjs/common @nestjs/core reflect-metadata
-```
-
-For the grammY 2.0 preview, install both packages from the `next` dist-tag and grammY from JSR (see the [migration guide](https://github.com/MDReal32/nestjs-grammy/blob/next/MIGRATION.md) for the registry setup and test changes):
+For the grammY 2.0 preview, install both packages from the `next` dist-tag and grammY from JSR (see the [migration guide](https://github.com/MDReal32/nestjs-bots/blob/next/MIGRATION.md) for the registry setup and test changes):
 
 ```bash
 # npm
@@ -43,24 +66,35 @@ bun add -D @mdreal/nestjs-grammy-testing@next
 bun add @mdreal/nestjs-grammy@next grammy@npm:@jsr/grammyjs__grammy@2.0.0-beta.8
 ```
 
-## Usage modes
+### 2. Register the matchers
 
-This package supports two testing modes.
+Import your runner's entry once, from its setup file. It registers the matchers and adds their types to that
+runner's `expect`.
 
-- Use `GrammyTestingModule.forRoot()` for isolated handler/module tests.
-- Use `GrammyTesting.create(moduleRef, options)` for real application tests that import `AppModule` normally.
+| Runner                      | Import                                               | Where                                    |
+| --------------------------- | ---------------------------------------------------- | ---------------------------------------- |
+| Vitest                      | `import "@mdreal/nestjs-grammy-testing/vitest";`     | `test.setupFiles`                        |
+| Jest                        | `import "@mdreal/nestjs-grammy-testing/jest";`       | `setupFilesAfterEnv`                     |
+| Bun                         | `import "@mdreal/nestjs-grammy-testing/bun";`        | `preload` in `bunfig.toml`               |
+| Playwright Test             | `import "@mdreal/nestjs-grammy-testing/playwright";` | a setup or fixture file                  |
+| node:test, Mocha and others | `import "@mdreal/nestjs-grammy-testing/expect";`     | a setup file; needs the `expect` package |
 
-## Mode 1: isolated command test
+Each entry also exports `registerGrammyMatchers`, `grammyMatchers` and the `GrammyMatcherAssertions` type, for
+wiring them up by hand.
 
-Use this mode when you only want to test bot handlers or feature modules. Call `moduleRef.init()` before sending updates. Nest lifecycle hooks are what bind decorators to the grammY bot.
+### 3. Write a test
+
+`GrammyTestingModule.forRoot()` registers a test bot and the modules you import, nothing else. Call
+`moduleRef.init()` before sending updates: that is when the handlers bind.
 
 ```ts
 import type { Context } from "grammy";
 
-import { Command } from "@mdreal/nestjs-grammy";
-import { GrammyBotTester, GrammyTestingModule } from "@mdreal/nestjs-grammy-testing";
 import { Injectable, Module } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+
+import { Command } from "@mdreal/nestjs-grammy";
+import { GrammyBotTester, GrammyTestingModule } from "@mdreal/nestjs-grammy-testing";
 
 @Injectable()
 class BotHandlers {
@@ -75,15 +109,8 @@ class BotHandlersModule {}
 
 it("handles /start", async () => {
   const moduleRef = await Test.createTestingModule({
-    imports: [
-      GrammyTestingModule.forRoot({
-        imports: [BotHandlersModule],
-        botName: "default",
-        token: "test-token"
-      })
-    ]
+    imports: [GrammyTestingModule.forRoot({ imports: [BotHandlersModule] })]
   }).compile();
-
   await moduleRef.init();
 
   const tester = moduleRef.get(GrammyBotTester);
@@ -96,70 +123,41 @@ it("handles /start", async () => {
 });
 ```
 
-## Message handler test
+<details>
+<summary><b><code>GrammyTestingModule.forRoot()</code> options</b></summary>
+
+| Option    | Default        | Description                                                            |
+| --------- | -------------- | ---------------------------------------------------------------------- |
+| `imports` | `[]`           | Modules with the handlers under test                                   |
+| `botName` | `"default"`    | Name of the test bot, as used by `@Scope` and the injection decorators |
+| `token`   | `"test-token"` | Token of the test bot; it is never sent anywhere                       |
+| `botInfo` | a test bot     | The bot's `getMe` info                                                 |
+| `options` | `{}`           | Other `BotInstanceOptions`, such as `middlewares` or `conversations`   |
+| `bots`    |                | Several bots, each with the options above, in place of a single bot    |
+
+</details>
+
+### Several bots
 
 ```ts
-import { Hears } from "@mdreal/nestjs-grammy";
+import { GrammyBotTester, GrammyTestingModule, getGrammyBotTesterToken } from "@mdreal/nestjs-grammy-testing";
 
-@Injectable()
-class BotHandlers {
-  @Hears("ping")
-  async onPing(ctx: Context) {
-    await ctx.send("pong");
-  }
-}
+const moduleRef = await Test.createTestingModule({
+  imports: [
+    GrammyTestingModule.forRoot({
+      imports: [BotHandlersModule],
+      bots: [{ botName: "main" }, { botName: "support" }]
+    })
+  ]
+}).compile();
+await moduleRef.init();
 
-await tester.sendMessage("ping");
-
-expect(tester).toHaveHandledMessage("ping");
-expect(tester).toHaveRepliedWithText("pong");
+const support = moduleRef.get<GrammyBotTester>(getGrammyBotTesterToken("support"));
 ```
 
-## Callback query test
+### Overriding providers
 
-```ts
-import { KeyboardCallback } from "@mdreal/nestjs-grammy";
-
-@Injectable()
-class BotHandlers {
-  @KeyboardCallback("confirm")
-  async onConfirm(ctx: Context) {
-    await ctx.answerCallbackQuery("confirmed");
-  }
-}
-
-await tester.sendCallbackQuery("confirm");
-
-expect(tester).toHaveHandledCallbackQuery("confirm");
-expect(tester).toHaveAnsweredCallbackQueryWithText("confirmed");
-```
-
-## Testing with injected services
-
-Handlers are normal Nest providers, so constructor injection works through the normal `TestingModule`.
-
-```ts
-@Injectable()
-class GreetingService {
-  getGreeting() {
-    return "Hello from DI";
-  }
-}
-
-@Injectable()
-class BotHandlers {
-  constructor(private readonly greeting: GreetingService) {}
-
-  @Command("start")
-  async onStart(ctx: Context) {
-    await ctx.send(this.greeting.getGreeting());
-  }
-}
-```
-
-## Overriding providers
-
-Use standard `@nestjs/testing` overrides.
+Handlers are normal Nest providers, so the standard `@nestjs/testing` overrides apply:
 
 ```ts
 const moduleRef = await Test.createTestingModule({
@@ -168,187 +166,139 @@ const moduleRef = await Test.createTestingModule({
   .overrideProvider(GreetingService)
   .useValue({ getGreeting: () => "Overridden" })
   .compile();
-
-await moduleRef.init();
-const tester = moduleRef.get(GrammyBotTester);
-await tester.sendCommand("start");
-
-expect(tester).toHaveSentMessageWithText("Overridden");
 ```
 
-## Raw update testing
+## Test the real `AppModule`
 
-Use `sendUpdate` when a helper factory is not enough.
-
-```ts
-import { createMessageUpdate } from "@mdreal/nestjs-grammy-testing";
-
-await tester.sendUpdate(
-  createMessageUpdate({
-    updateId: 123,
-    text: "ping",
-    user: { id: 10, username: "alice" },
-    chat: { id: 10 }
-  })
-);
-```
-
-## Multi-bot testing
-
-Register multiple testing bots and retrieve a named tester.
+`GrammyTesting.create(moduleRef, { botName })` attaches to a bot that your `AppModule` registered with
+`TelegramModule`. It replaces the bot's Bot API with a recorder, captures contexts, and initializes the module if
+needed. Apply provider overrides before `compile()`.
 
 ```ts
-import { GrammyBotTester, getGrammyBotTesterToken } from "@mdreal/nestjs-grammy-testing";
-
-const moduleRef = await Test.createTestingModule({
-  imports: [
-    GrammyTestingModule.forRoot({
-      imports: [BotHandlersModule],
-      bots: [{ botName: "default" }, { botName: "admin" }]
-    })
-  ]
-}).compile();
-
-await moduleRef.init();
-
-const adminTester = moduleRef.get<GrammyBotTester>(getGrammyBotTesterToken("admin"));
-await adminTester.sendCommand("start");
-```
-
-## Mode 2: attach to an existing app module
-
-Use this mode for real application tests. Import `AppModule` normally, apply any provider overrides before `compile()`, then create a tester from the compiled module.
-
-`GrammyTesting.create()` finds the registered grammY bot by name, installs API recording, attaches context capture, initializes the module if needed, and sends updates through the real bot pipeline.
-
-```ts
-import { GrammyTesting } from "@mdreal/nestjs-grammy-testing";
 import { Test } from "@nestjs/testing";
 
+import { GrammyTesting } from "@mdreal/nestjs-grammy-testing";
+
 it("handles /start through AppModule", async () => {
-  const moduleRef = await Test.createTestingModule({
-    imports: [AppModule]
-  })
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(GreetingService)
     .useValue({ getGreeting: () => "Welcome" })
     .compile();
 
-  const tester = await GrammyTesting.create(moduleRef, {
-    botName: "default"
-  });
-
+  const tester = await GrammyTesting.create(moduleRef, { botName: "main" });
   await tester.sendCommand("/start");
 
-  expect(tester).toHaveHandledCommand("start");
   expect(tester).toHaveSentMessageWithText(/welcome/i);
-
   await moduleRef.close();
 });
 ```
 
-For multiple bots, pass the target `botName`.
+## Sending updates
+
+Each method resolves once the bot handled the update.
+
+| Method                                   | Sends                                                                  |
+| ---------------------------------------- | ---------------------------------------------------------------------- |
+| `sendCommand(command, { args, ... })`    | A command message; `"start"` and `"/start"` are the same               |
+| `sendMessage(text, { user, chat, ... })` | A text message                                                         |
+| `sendCallbackQuery(data, { ... })`       | An inline keyboard button press with that `callback_data`              |
+| `sendUpdate(update)`                     | Any `Update`, e.g. built with `createMessageUpdate` or written by hand |
+
+Every method also accepts `updateId`, `messageId`, `date`, `user` and `chat`.
 
 ```ts
-const adminTester = await GrammyTesting.create(moduleRef, {
-  botName: "admin"
-});
+import { createMessageUpdate } from "@mdreal/nestjs-grammy-testing";
+
+await tester.sendMessage("hello", { user: { id: 99, username: "alice" } });
+await tester.sendUpdate(createMessageUpdate({ text: "ping", chat: { id: -100 } }));
 ```
 
-## Test runner integration
-
-The matchers are test-runner neutral — they only need an `expect.extend(...)`-compatible object. Import the entry point for your runner **once** from a setup file. It registers the matchers and augments that runner's matcher types automatically — no manual `registerGrammyMatchers` call or `declare module` block needed.
-
-| Runner                     | Import                                               | Where to put it                      |
-| -------------------------- | ---------------------------------------------------- | ------------------------------------ |
-| Jest                       | `import "@mdreal/nestjs-grammy-testing/jest";`       | `setupFilesAfterEnv`                 |
-| Vitest                     | `import "@mdreal/nestjs-grammy-testing/vitest";`     | `test.setupFiles`                    |
-| Bun                        | `import "@mdreal/nestjs-grammy-testing/bun";`        | `bunfig.toml` → `preload`            |
-| Playwright Test            | `import "@mdreal/nestjs-grammy-testing/playwright";` | a setup / fixture file               |
-| node:test, Mocha, or other | `import "@mdreal/nestjs-grammy-testing/expect";`     | requires the standalone `expect` pkg |
-
-Example (Vitest):
+## Matchers
 
 ```ts
-// vitest.setup.ts
-import "@mdreal/nestjs-grammy-testing/vitest";
-```
-
-```ts
-// vitest.config.ts
-import { defineConfig } from "vitest/config";
-
-export default defineConfig({
-  test: { setupFiles: ["./vitest.setup.ts"] }
-});
-```
-
-Jest with grammY 2.0: grammY v2 ships ESM only, and so does NestJS 12. With NestJS 12 (or on Node 24.9+), run Jest with `NODE_OPTIONS=--experimental-vm-modules` so it loads them natively, and keep only the `ts-jest` transform for your own `.ts` files. With NestJS 10/11 on Node 22, let `ts-jest` compile grammY (and its `@jsr` dependencies) to CommonJS instead. See the [migration guide](https://github.com/MDReal32/nestjs-grammy/blob/next/MIGRATION.md#jest) for both setups:
-
-```js
-// jest.config.js
-module.exports = {
-  transform: {
-    "/node_modules/.+\\.js$": ["ts-jest", { tsconfig: { allowJs: true, module: "commonjs", target: "es2022" } }],
-    "^.+\\.ts$": "ts-jest"
-  },
-  transformIgnorePatterns: ["/node_modules/(?!(grammy|@jsr)/)"],
-  setupFilesAfterEnv: ["@mdreal/nestjs-grammy-testing/jest"]
-};
-```
-
-Each entry also re-exports `registerGrammyMatchers`, `grammyMatchers`, and the
-`GrammyMatcherAssertions` type if you need to wire things up manually. For a runner not
-listed above, use the `/expect` entry (it drives the standalone [`expect`](https://www.npmjs.com/package/expect) package, which most runners can adopt).
-
-## Semantic assertions
-
-Assertions should describe bot behavior instead of raw Bot API internals.
-
-```ts
-await tester.sendCommand("start");
-
 expect(tester).toHaveHandledCommand("start");
 expect(tester).toHaveSentMessageWithText(/hello/i);
 expect(tester).toHaveSentMessageToChat(123);
 expect(tester).toHaveSentInlineKeyboard();
+expect(tester).toHaveAnsweredCallbackQueryWithText("Kept");
 ```
 
-Useful matcher groups include:
+<details>
+<summary><b>All matchers</b></summary>
 
-- handled updates: `toHaveHandledUpdate`, `toHaveHandledCommand`, `toHaveHandledMessage`, `toHaveHandledCallbackQuery`, `toHaveHandledEvent`
-- event counts: `toHaveEvent`, `toHaveEventCount`
-- messages: `toHaveSentMessage`, `toHaveSentMessageWithText`, `toHaveSentMessageToChat`, `toHaveSentMessageMatching`, `toHaveSentMessagesCount`
-- replies: `toHaveReplied`, `toHaveRepliedWithText`, `toHaveRepliedToMessage`
-- edits: `toHaveEditedMessage`, `toHaveEditedMessageText`, `toHaveEditedMessageReplyMarkup`, `toHaveEditedMessageCaption`
-- callback queries: `toHaveAnsweredCallbackQuery`, `toHaveAnsweredCallbackQueryWithText`, `toHaveAnsweredCallbackQueryWithAlert`, `toHaveAnsweredCallbackQueryWithoutAlert`
-- keyboards: `toHaveSentInlineKeyboard`, `toHaveSentReplyKeyboard`, `toHaveRemovedKeyboard`, `toHaveSentButtonWithText`, `toHaveSentButtonWithCallbackData`
-- media: `toHaveSentPhoto`, `toHaveSentPhotoWithCaption`, `toHaveSentDocument`, `toHaveSentVideo`, `toHaveSentAudio`, `toHaveSentVoice`, `toHaveSentMediaGroup`
-- chat actions and moderation: `toHaveSentChatAction`, `toHaveSentTypingAction`, `toHaveDeletedMessage`, `toHavePinnedMessage`, `toHaveUnpinnedMessage`
+| Group               | Matchers                                                                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Handled updates     | `toHaveHandledUpdate`, `toHaveHandledCommand`, `toHaveHandledMessage`, `toHaveHandledCallbackQuery`, `toHaveHandledEvent`, `toHaveEvent`, `toHaveEventCount` |
+| Messages            | `toHaveSentMessage`, `toHaveSentMessageWithText`, `toHaveSentMessageToChat`, `toHaveSentMessageMatching`, `toHaveSentMessagesCount`                          |
+| Replies             | `toHaveReplied`, `toHaveRepliedWithText`, `toHaveRepliedToMessage`                                                                                           |
+| Edits               | `toHaveEditedMessage`, `toHaveEditedMessageText`, `toHaveEditedMessageReplyMarkup`, `toHaveEditedMessageCaption`                                             |
+| Callback queries    | `toHaveAnsweredCallbackQuery`, `toHaveAnsweredCallbackQueryWithText`, `toHaveAnsweredCallbackQueryWithAlert`, `toHaveAnsweredCallbackQueryWithoutAlert`      |
+| Keyboards           | `toHaveSentInlineKeyboard`, `toHaveSentReplyKeyboard`, `toHaveRemovedKeyboard`, `toHaveSentButtonWithText`, `toHaveSentButtonWithCallbackData`               |
+| Media               | `toHaveSentPhoto`, `toHaveSentPhotoWithCaption`, `toHaveSentDocument`, `toHaveSentVideo`, `toHaveSentAudio`, `toHaveSentVoice`, `toHaveSentMediaGroup`       |
+| Chat and moderation | `toHaveSentChatAction`, `toHaveSentTypingAction`, `toHaveDeletedMessage`, `toHavePinnedMessage`, `toHaveUnpinnedMessage`                                     |
+| Any Bot API call    | `toHaveCalledTelegramApi(method)`, `toHaveCalledTelegramApiWith(method, partialPayload)`                                                                     |
 
-Generic fallback matchers are available when no semantic matcher exists yet:
+</details>
 
-```ts
-expect(tester).toHaveCalledTelegramApi("sendInvoice");
-expect(tester).toHaveCalledTelegramApiWith("sendInvoice", { title: /pro/i });
-```
+## Inspecting
 
-Raw API call records remain available on `tester.api` for advanced debugging, but README examples intentionally avoid asserting against them.
-
-## Context inspection
-
-The tester captures the last grammY context before handlers run.
-
-```ts
-await tester.sendMessage("hello", { user: { id: 99 } });
-
-expect(tester).toHaveHandledMessage("hello");
-expect(tester.lastContext?.from?.id).toBe(99);
-```
+- `tester.lastContext`, `tester.lastUpdate`: the last grammY context and update, captured before the handlers run.
+- `tester.events`, `tester.errors`: what the updates contained, and the errors the handlers threw.
+- `tester.api`: every recorded Bot API call, for debugging. Prefer the matchers in assertions.
+- `tester.clear()`: forgets the recorded calls and contexts between tests.
 
 ## Limitations
 
-- You must call `await moduleRef.init()` before sending updates so Nest lifecycle hooks bind handlers.
-- Factories generate minimal valid-enough Telegram updates, not exhaustive Telegram API fixtures.
-- Mock API return values are basic defaults. Prefer semantic matchers over simulated Telegram responses.
-- Webhook server behavior is not simulated; updates are sent directly through grammY `bot.handleUpdate`.
-- Conversation/session plugins can be tested if your app configures them, but this package does not add plugin-specific fixtures yet.
+- **Bot API results:** recorded calls return simple defaults, not real Telegram responses.
+- **Updates:** the factories build minimal valid updates, not complete Telegram fixtures.
+- **Webhooks:** the HTTP layer is not tested; updates go straight to `bot.handleUpdate`.
+- **Plugins:** conversation and session plugins work if your bot configures them, but there are no fixtures for
+  them.
+
+## Troubleshooting
+
+<details>
+<summary><b>Jest fails with <i>Must use import to load ES Module</i></b></summary>
+
+NestJS 12 ships only as ESM, and Jest's CommonJS loader can load ESM only on Node 24.9 or later. On Node 24.9+, run
+Jest with `NODE_OPTIONS=--experimental-vm-modules`, for example
+`"test": "NODE_OPTIONS=--experimental-vm-modules jest"`. On Node 22, use Vitest or another ESM runner. NestJS 10 and
+11 need no change.
+
+</details>
+
+<details>
+<summary><b>The matchers don't exist, or TypeScript doesn't know them</b></summary>
+
+The runner's entry isn't loaded. Import it from a file your runner loads before the tests, such as Vitest's
+`setupFiles` or Jest's `setupFilesAfterEnv`, and make sure that file is part of your TypeScript project.
+
+</details>
+
+<details>
+<summary><b>An update is sent, but no handler runs</b></summary>
+
+The handlers bind in `moduleRef.init()`. Call it before sending updates. `GrammyTesting.create()` calls it for you, unless
+you pass `init: false`.
+
+</details>
+
+## Packages
+
+| Package                                                                                                                 | For                                    |
+| ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| [`@mdreal/nestjs-grammy`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-grammy)                   | Telegram bots                          |
+| **`@mdreal/nestjs-grammy-testing`**                                                                                     | Testing Telegram bots (this package)   |
+| [`@mdreal/nestjs-discord`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord)                 | Discord bots                           |
+| [`@mdreal/nestjs-discord-testing`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord-testing) | Testing Discord bots                   |
+| [`@mdreal/nestjs-bots`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-bots)                       | The shared core, for adding a platform |
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome in the
+[monorepo](https://github.com/MDReal32/nestjs-bots): open an
+[issue](https://github.com/MDReal32/nestjs-bots/issues/new) first to discuss a larger change.
+
+## License
+
+[Apache License 2.0](./LICENSE). Copyright © 2025 [MDReal](https://github.com/MDReal32).

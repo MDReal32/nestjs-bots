@@ -19,7 +19,8 @@ import "reflect-metadata";
 export * from "./decorators";
 // Core module
 export * from "./module";
+// Public types
+export type { HttpWebhookCallback, WebhookRequest } from "./registry";
 // Injection decorators and tokens
 export * from "./tokens";
-// Public types
 export type * from "./types";

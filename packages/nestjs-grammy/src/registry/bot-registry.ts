@@ -15,83 +15,27 @@
  */
 import type { Context as GrammyContext } from "grammy";
 
+import { BotsRegistry } from "@mdreal/nestjs-bots";
+
 import type { BotEntry } from "./bot-entry";
 
 /**
  * `TelegramBotsRegistry`
  *
- * A **global, in-memory registry** for managing multiple named bot instances.
- * Each bot is registered once under a unique `name`, and can be retrieved
- * later by other parts of the application.
- *
- * Also tracks decorator bindings (via `guardBinding`) to prevent duplicate
- * handlers from being registered for the same method/bot combination.
+ * The Telegram flavour of the shared `BotsRegistry` from `@mdreal/nestjs-bots`:
+ * a global, in-memory registry of named grammY bot entries, which also guards
+ * against binding the same decorated handler twice.
  *
  * This is the backbone of multi-bot support in the module.
  *
- * @typeParam C - The grammY context type.
- * @typeParam CB - The webhook callback type (implementation-specific).
+ * @typeParam TContext - The grammY context type.
+ * @typeParam TCallback - The webhook callback type (implementation-specific).
  */
-export class TelegramBotsRegistry<TContext extends GrammyContext = GrammyContext, TCallback = unknown> {
-  private readonly map = new Map<string, BotEntry<TContext, TCallback>>();
-  private readonly boundKeys = new Set<string>();
-
-  /**
-   * Register a new bot entry.
-   *
-   * @param name - Unique bot name.
-   * @param entry - The bot entry instance (created by `TelegramBotRunner`).
-   * @throws If a bot with the same name already exists.
-   */
-  set(name: string, entry: BotEntry<TContext, TCallback>) {
-    if (this.map.has(name)) {
-      throw new Error(`telegram: bot "${name}" already exists`);
-    }
-    this.map.set(name, entry);
-  }
-
-  /**
-   * Get a registered bot entry by name.
-   *
-   * @param name - Bot name.
-   * @returns The bot entry, or `undefined` if not found.
-   */
-  get(name: string) {
-    return this.map.get(name);
-  }
-
-  /**
-   * Check if a bot is registered under the given name.
-   *
-   * @param name - Bot name.
-   * @returns `true` if registered, otherwise `false`.
-   */
-  has(name: string) {
-    return this.map.has(name);
-  }
-
-  /**
-   * List all registered bot names.
-   *
-   * @returns An array of bot names.
-   */
-  names() {
-    return Array.from(this.map.keys());
-  }
-
-  /**
-   * Guard against duplicate decorator bindings.
-   *
-   * Used by the `TelegramDecoratorsBinder` to ensure the same
-   * method is not bound multiple times to the same bot.
-   *
-   * @param key - A composite key (`Class:method:botName`).
-   * @returns `true` if this is the first time the key is seen,
-   *          `false` if it was already bound.
-   */
-  guardBinding(key: string) {
-    if (this.boundKeys.has(key)) return false;
-    this.boundKeys.add(key);
-    return true;
+export class TelegramBotsRegistry<
+  TContext extends GrammyContext = GrammyContext,
+  TCallback = unknown
+> extends BotsRegistry<BotEntry<TContext, TCallback>> {
+  constructor() {
+    super("telegram");
   }
 }

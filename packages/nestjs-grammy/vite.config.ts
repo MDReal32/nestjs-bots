@@ -4,6 +4,9 @@ import dtsPlugin from "vite-plugin-dts";
 
 export default defineConfig({
   plugins: [swc.vite(), dtsPlugin({ bundleTypes: true })],
+  ssr: {
+    external: ["@mdreal/nestjs-bots"]
+  },
   build: {
     outDir: "build",
     ssr: true,

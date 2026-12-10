@@ -1,0 +1,112 @@
+{
+  "name": "@mdreal/nestjs-discord-testing",
+  "version": "0.1.1",
+  "description": "Testing utilities for @mdreal/nestjs-discord — bots without a gateway connection, an in-memory Discord REST API, simulated interactions and Jest/Vitest matchers.",
+  "keywords": [
+    "nestjs",
+    "discord",
+    "discord.js",
+    "testing",
+    "jest",
+    "vitest",
+    "bot"
+  ],
+  "homepage": "https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord-testing#readme",
+  "bugs": {
+    "url": "https://github.com/MDReal32/nestjs-bots/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MDReal32/nestjs-bots.git",
+    "directory": "packages/nestjs-discord-testing"
+  },
+  "license": "Apache-2.0",
+  "author": "MDReal",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./build/nestjs-discord-testing.d.ts",
+      "import": "./build/nestjs-discord-testing.js",
+      "require": "./build/nestjs-discord-testing.cjs"
+    },
+    "./jest": {
+      "types": "./entrypoints/jest.d.ts",
+      "import": "./entrypoints/jest.js",
+      "require": "./entrypoints/jest.cjs"
+    },
+    "./vitest": {
+      "types": "./entrypoints/vitest.d.ts",
+      "import": "./entrypoints/vitest.js"
+    },
+    "./bun": {
+      "types": "./entrypoints/bun.d.ts",
+      "import": "./entrypoints/bun.js"
+    },
+    "./expect": {
+      "types": "./entrypoints/expect.d.ts",
+      "import": "./entrypoints/expect.js",
+      "require": "./entrypoints/expect.cjs"
+    }
+  },
+  "main": "./build/nestjs-discord-testing.cjs",
+  "module": "./build/nestjs-discord-testing.js",
+  "types": "./build/nestjs-discord-testing.d.ts",
+  "files": [
+    "build",
+    "entrypoints",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "lint": "biome check",
+    "prepack": "vite build",
+    "test": "vitest run --config tests/vitest.config.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@swc/helpers": "^0.5.24"
+  },
+  "devDependencies": {
+    "@mdreal/nestjs-bots": "^0.1.0",
+    "@mdreal/nestjs-discord": "^0.1.0",
+    "@microsoft/api-extractor": "^7.60.1",
+    "@nestjs/common": "^12.5.0",
+    "@nestjs/core": "^12.5.0",
+    "@nestjs/testing": "^12.5.0",
+    "@swc/core": "^1.16.22",
+    "@types/bun": "^1.4.4",
+    "@types/node": "^24.19.2",
+    "discord.js": "^14.28.1",
+    "expect": "^30.5.2",
+    "reflect-metadata": "^0.2.2",
+    "typescript": "^6.0.3",
+    "unplugin-swc": "^2.0.0",
+    "vite": "^8.3.8",
+    "vite-plugin-dts": "^5.1.2",
+    "vitest": "~5.1.0"
+  },
+  "peerDependencies": {
+    "@mdreal/nestjs-bots": "^0.1.0",
+    "@mdreal/nestjs-discord": "^0.1.0",
+    "@nestjs/common": "^10 || ^11 || ^12",
+    "@nestjs/core": "^10 || ^11 || ^12",
+    "@nestjs/testing": "^10 || ^11 || ^12",
+    "discord.js": "^14.22.0",
+    "expect": ">=28",
+    "vitest": ">=1"
+  },
+  "peerDependenciesMeta": {
+    "expect": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -14,7 +14,7 @@
     "typecheck": "nx run-many -t typecheck"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.7",
+    "@biomejs/biome": "2.6.10",
     "@nx/js": "24.0.6",
     "@nx/vite": "24.0.6",
     "@nx/vitest": "24.0.6",

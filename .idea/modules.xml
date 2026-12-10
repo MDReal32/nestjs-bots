@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/nestjs-telegram-bot.iml" filepath="$PROJECT_DIR$/.idea/nestjs-telegram-bot.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/nestjs-bots.iml" filepath="$PROJECT_DIR$/.idea/nestjs-bots.iml" />
     </modules>
   </component>
 </project>

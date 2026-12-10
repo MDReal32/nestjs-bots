@@ -8,15 +8,31 @@
 
 - Updated @mdreal/nestjs-grammy to 2.0.0-next.2
 
-### ❤️ Thank You
-
-- MDReal32 @MDReal32
-
 ## 2.0.0-next.1 (2026-10-28)
 
 ### 🧱 Updated Dependencies
 
 - Updated @mdreal/nestjs-grammy to 2.0.0-next.1
+
+## 1.1.7 (2026-12-10)
+
+### 🧱 Updated Dependencies
+
+- Updated @mdreal/nestjs-grammy to 1.1.7
+
+## 1.1.6 (2026-11-14)
+
+### 🚀 Features
+
+- support NestJS 12 and upgrade dependencies to latest ([13001a7](https://github.com/MDReal32/nestjs-grammy/commit/13001a7))
+
+### 🧱 Updated Dependencies
+
+- Updated @mdreal/nestjs-grammy to 1.1.6
+
+### ❤️ Thank You
+
+- MDReal32 @MDReal32
 
 ## 1.1.5 (2026-10-28)
 

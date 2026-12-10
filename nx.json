@@ -9,6 +9,10 @@
     "typecheck": {
       "dependsOn": ["^build", "build"],
       "cache": true
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "cache": true
     }
   },
   "defaultBase": "master",
@@ -50,10 +54,12 @@
     },
     "version": {
       "conventionalCommits": true,
-      "preserveMatchingDependencyRanges": ["dependencies", "devDependencies", "optionalDependencies"]
+      "preserveMatchingDependencyRanges": ["dependencies", "devDependencies", "optionalDependencies"],
+      "fallbackCurrentVersionResolver": "disk"
     },
     "changelog": {
-      "projectChangelogs": true
+      "projectChangelogs": true,
+      "automaticFromRef": true
     },
     "git": {
       "commit": true,
