@@ -52,8 +52,13 @@ jobs:
       - name: Build, typecheck, lint, test
         run: yarn nx run-many -t build typecheck lint test
 
-      - name: Sample app tests (Jest, Vitest, node:test)
-        run: yarn nx run-many -t test:jest test:vitest test:node
+      - name: Sample app tests (Vitest, node:test)
+        run: yarn nx run-many -t test:vitest test:node
+
+      # The sample's Jest runs in CommonJS mode, and NestJS 12 is ESM-only: Jest can require() ESM from Node 24.9.
+      - name: Sample app tests (Jest)
+        if: matrix.node >= 24
+        run: yarn nx run-many -t test:jest
 
   release:
     needs: checks
