@@ -7,7 +7,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/build", "!**/dist", "!**/coverage", "!**/CHANGELOG.md", "!.agents", "!.claude", "!.idea"]
+    "includes": ["**", "!**/build", "!**/dist", "!**/coverage", "!**/CHANGELOG.md", "!.claude", "!.idea"]
   },
   "formatter": {
     "enabled": true,
