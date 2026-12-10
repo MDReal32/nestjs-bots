@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { Client, ClientOptions } from "discord.js";
+import type { Awaitable, Client, ClientEvents, ClientOptions, Events } from "discord.js";
 
 import type { BotModuleOptions, LoggingOptions } from "@mdreal/nestjs-bots";
 
@@ -55,8 +55,20 @@ export interface DiscordBotOptions extends BotModuleOptions {
    *
    * A rejected promise fails the bootstrap.
    */
-  readonly onReady?: (client: Client<true>) => void | Promise<void>;
+  readonly onReady?: (client: Client<true>) => Awaitable<void>;
 
-  /** Called when the client emits an `error` event. */
-  readonly onError?: (error: Error) => void;
+  /**
+   * Called when the client emits an `error` event, and when a handler throws.
+   *
+   * Without it, handler errors are logged with the NestJS `Logger`, even when `logging` is off.
+   */
+  readonly onError?: (...args: ClientEvents[Events.Error]) => void;
+
+  /**
+   * Registers the bot's decorated application commands with Discord at bootstrap. Default `true`.
+   *
+   * Registration replaces the commands of each scope it touches: the global commands when any
+   * command is global, and the commands of each guild a command names.
+   */
+  readonly syncCommands?: boolean;
 }

@@ -98,15 +98,16 @@ constructor(
 
 ## Options
 
-| Option          | Type                                              | Description                                                                                                                |
-| --------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `name`          | `string`                                          | Unique bot name, used by `@InjectClient(name)` and the tokens                                                              |
-| `token`         | `string`                                          | Discord bot token                                                                                                          |
-| `intents`       | `ClientOptions["intents"]`                        | Gateway intents, e.g. `[DiscordModule.IntentBits.Guilds]` (`DiscordModule.IntentBits` is discord.js's `GatewayIntentBits`) |
-| `clientOptions` | `Omit<ClientOptions, "intents">`                  | Any other discord.js client options (partials, presence, REST, ...)                                                        |
-| `logging`       | `boolean \| LoggingOptions`                       | Per-bot logging with the `DiscordBot:<name>` context; off when omitted                                                     |
-| `onReady`       | `(client: Client<true>) => void \| Promise<void>` | Runs once the client is ready, before bootstrap finishes                                                                   |
-| `onError`       | `(error: Error) => void`                          | Called when the client emits `error`                                                                                       |
+| Option          | Type                                            | Description                                                                                                                |
+| --------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `name`          | `string`                                        | Unique bot name, used by `@InjectClient(name)` and the tokens                                                              |
+| `token`         | `string`                                        | Discord bot token                                                                                                          |
+| `intents`       | `ClientOptions["intents"]`                      | Gateway intents, e.g. `[DiscordModule.IntentBits.Guilds]` (`DiscordModule.IntentBits` is discord.js's `GatewayIntentBits`) |
+| `clientOptions` | `Omit<ClientOptions, "intents">`                | Any other discord.js client options (partials, presence, REST, ...)                                                        |
+| `logging`       | `boolean \| LoggingOptions`                     | Per-bot logging with the `DiscordBot:<name>` context; off when omitted                                                     |
+| `onReady`       | `(client: Client<true>) => Awaitable<void>`     | Runs once the client is ready, before bootstrap finishes                                                                   |
+| `onError`       | `(...args: ClientEvents[Events.Error]) => void` | Called when the client emits `error` and when a handler throws; without it, handler errors are logged                      |
+| `syncCommands`  | `boolean`                                       | Registers the decorated application commands with Discord at bootstrap; default `true`                                     |
 
 Privileged intents (`GuildMembers`, `GuildPresences`, `MessageContent`) must also be enabled for the application
 in the Discord developer portal.
@@ -120,16 +121,73 @@ in the Discord developer portal.
 
 ## Injection tokens
 
-| Token                   | Decorator                     | Value                         |
-| ----------------------- | ----------------------------- | ----------------------------- |
-| `DISCORD_CLIENT(name)`  | `@InjectClient(name)`         | The ready `Client<true>`      |
-| `DISCORD_OPTIONS(name)` | `@InjectDiscordOptions(name)` | The bot's `DiscordBotOptions` |
+| Token                   | Decorator              | Value                          |
+| ----------------------- | ---------------------- | ------------------------------ |
+| `DISCORD_CLIENT(name)`  | `@InjectClient(name)`  | The ready `Client<true>`       |
+| `DISCORD_OPTIONS(name)` | `@InjectOptions(name)` | The bot's `DiscordBotOptions`  |
+| `DISCORD_REST(name)`    | `@InjectRest(name)`    | The client's discord.js `REST` |
+
+## Handlers
+
+Decorate methods of any provider; they bind to every bot at bootstrap, or to the bots named with `@Scope` /
+`@Scopes`. Option and data types come from discord.js (`ChatInputApplicationCommandData`,
+`ApplicationCommandOptionData`, ...).
+
+```ts
+import { type ChatInputCommandInteraction, type User, ApplicationCommandOptionType } from "discord.js";
+
+import { Button, Ctx, CustomId, Option, SlashCommand, SubCommand, SubCommandGroup } from "@mdreal/nestjs-discord";
+import { Injectable } from "@nestjs/common";
+
+@Injectable()
+export class PingCommands {
+  @SlashCommand({ name: "ping", description: "Replies with pong" })
+  async onPing(@Ctx() interaction: ChatInputCommandInteraction) {
+    await interaction.reply("pong");
+  }
+
+  @Button(/^confirm:/)
+  onConfirm(@CustomId() customId: string) {}
+}
+
+@Injectable()
+@SlashCommand({ name: "admin", description: "Admin tools", guilds: ["<guild id>"] })
+export class AdminCommands {
+  @SubCommandGroup({ name: "users", description: "Manage users" })
+  @SubCommand({
+    name: "ban",
+    description: "Bans a user",
+    options: [{ name: "user", description: "Who", type: ApplicationCommandOptionType.User, required: true }]
+  })
+  onBan(@Ctx() interaction: ChatInputCommandInteraction, @Option("user") user: User) {}
+}
+```
+
+| Decorator                                                                                                                                                 | Handles                                                                                                       |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `@On(event)` / `@Once(event)`                                                                                                                             | discord.js client events; without parameter decorators, the event's arguments                                 |
+| `@Hears(text \| regex)`                                                                                                                                   | Messages from users whose text equals or matches (needs the `MessageContent` intent outside DMs and mentions) |
+| `@SlashCommand(options)`                                                                                                                                  | On a method: a chat input command. On a class: the parent of its `@SubCommand` methods                        |
+| `@SubCommand(options)` / `@SubCommandGroup(options)`                                                                                                      | Subcommands, optionally grouped (group on the method or the class)                                            |
+| `@UserCommand(options)` / `@MessageCommand(options)`                                                                                                      | Context menu commands                                                                                         |
+| `@Autocomplete({ command, group?, subCommand?, option? })`                                                                                                | Autocomplete; return `ApplicationCommandOptionChoiceData[]` to respond                                        |
+| `@Button(id)`, `@Modal(id)`, `@SelectMenu(id)`, `@StringSelect(id)`, `@UserSelect(id)`, `@RoleSelect(id)`, `@ChannelSelect(id)`, `@MentionableSelect(id)` | Components by `customId` (string or `RegExp`); the first matching handler runs                                |
+| `@Use(...middlewares)`                                                                                                                                    | `DiscordMiddleware`s before the handler, class ones first                                                     |
+| `@Scope(name)` / `@Scopes(names)`                                                                                                                         | Binds a class's handlers to those bots only                                                                   |
+
+Parameter decorators: `@Ctx()` (the interaction, message or first event argument), `@Args()` (all event arguments),
+`@Options()`, `@Option(name)`, `@CustomId()`, `@Values()`, `@Fields()`, `@Field(customId)`, `@Guild()`, `@Channel()`,
+`@User()` and `@Member()`. Once a handler uses one, every parameter needs one.
+
+- **Commands:** registered with `application.commands.set()` at bootstrap, globally or in each guild from `guilds`.
+  Registration replaces the commands of each scope that has decorated commands; scopes without them are untouched.
+- **Fails at bootstrap:** a command defined twice or differently in two places, `@SubCommand` without a class
+  `@SlashCommand`, a parent command with options, an undecorated parameter next to decorated ones.
+- **Errors:** a throwing handler goes to `onError`, or is logged with the NestJS `Logger`.
+- **Readiness:** bots are ready before handlers bind, so `clientReady` has already fired; use `onReady` instead.
 
 ## Roadmap
 
-- `@On` / `@Once` gateway event handlers
-- Slash commands with typed options, and command registration (global or per guild)
-- Buttons, select menus and modals routed by `customId`
 - A testing package with a mock Discord REST API and matchers
 
 ## License

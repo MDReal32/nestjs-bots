@@ -15,4 +15,5 @@
  */
 
 export * from "./inject-client";
-export * from "./inject-discord-options";
+export * from "./inject-options";
+export * from "./inject-rest";

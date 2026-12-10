@@ -13,16 +13,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Inject } from "@nestjs/common";
-
-import { DISCORD_OPTIONS } from "../bot-tokens";
 
 /**
- * `InjectDiscordOptions`
+ * Appends one binding to a class's metadata list, as every method decorator does.
  *
- * Injects a bot's `DiscordBotOptions`.
- *
- * @param name - The bot name.
- * @returns A NestJS parameter decorator.
+ * @typeParam TMeta - The binding type.
+ * @param key - The metadata key.
+ * @param ctor - The provider class.
+ * @param meta - The binding to append.
  */
-export const InjectDiscordOptions = (name: string) => Inject(DISCORD_OPTIONS(name));
+export const appendClassMeta = <TMeta>(key: symbol, ctor: object, meta: TMeta) => {
+  const list = (Reflect.getMetadata(key, ctor) as TMeta[] | undefined) ?? [];
+  Reflect.defineMetadata(key, [...list, meta], ctor);
+};

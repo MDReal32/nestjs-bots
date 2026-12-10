@@ -14,5 +14,25 @@
  * limitations under the License.
  */
 
+export type * from "./autocomplete-meta";
+export type * from "./autocomplete-options";
+export type * from "./context-menu-command-data";
+export type * from "./context-menu-command-meta";
+export type * from "./custom-id-matcher";
 export type * from "./discord-bot-options";
+export type * from "./discord-component-meta";
+export type * from "./discord-event-args";
+export type * from "./discord-event-meta";
+export type * from "./discord-middleware";
+export type * from "./discord-modal-field-value";
 export type * from "./discord-module-async-options";
+export type * from "./discord-option-value";
+export type * from "./guild-scoped-command";
+export type * from "./message-command-options";
+export type * from "./slash-command-meta";
+export type * from "./slash-command-options";
+export type * from "./sub-command-group-meta";
+export type * from "./sub-command-group-options";
+export type * from "./sub-command-meta";
+export type * from "./sub-command-options";
+export type * from "./user-command-options";

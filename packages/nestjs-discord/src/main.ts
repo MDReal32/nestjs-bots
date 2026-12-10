@@ -15,6 +15,8 @@
  */
 import "reflect-metadata";
 
+// Handler decorators
+export * from "./decorators";
 // Core module
 export * from "./module";
 // Injection tokens and decorators

@@ -16,3 +16,4 @@
 
 export * from "./discord-client";
 export * from "./discord-options";
+export * from "./discord-rest";

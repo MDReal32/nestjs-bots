@@ -246,7 +246,7 @@ export class TelegramDecoratorsBinder implements OnApplicationBootstrap {
       };
     }
 
-    const buildArgs = createArgsBuilder(params, PARAM_RESOLVERS, where);
+    const buildArgs = createArgsBuilder(params, PARAM_RESOLVERS, where, method.length);
 
     return async (ctx, next) => {
       await settleHandlerResult(method.apply(instance, buildArgs({ ctx, next })));

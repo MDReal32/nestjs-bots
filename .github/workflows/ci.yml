@@ -27,7 +27,7 @@ jobs:
         run: yarn install --immutable
 
       - name: Build, typecheck, lint
-        run: yarn nx run-many -t build typecheck lint
+        run: yarn nx run-many -t build typecheck lint test
 
   release:
     needs: checks

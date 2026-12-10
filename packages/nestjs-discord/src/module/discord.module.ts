@@ -18,19 +18,24 @@ import { GatewayIntentBits } from "discord.js";
 import { createBotsModule, makeToken } from "@mdreal/nestjs-bots";
 import { Module } from "@nestjs/common";
 
+import { DiscordDecoratorsBinder } from "../binder";
 import type { DiscordBotEntry } from "../registry";
 import { DiscordBotsRegistry } from "../registry";
 import { startDiscordBot } from "../runtime";
-import { DISCORD_CLIENT, DISCORD_OPTIONS } from "../tokens";
+import { DISCORD_CLIENT, DISCORD_OPTIONS, DISCORD_REST } from "../tokens";
 import type { DiscordBotOptions } from "../types";
 import { DiscordRegistryModule } from "./registry.module";
 
 const DiscordBotsModule = createBotsModule<DiscordBotOptions, DiscordBotEntry, DiscordBotsRegistry>({
   registryModule: DiscordRegistryModule,
   registry: DiscordBotsRegistry,
+  binder: DiscordDecoratorsBinder,
   optionsToken: DISCORD_OPTIONS,
   entryToken: name => makeToken(`DISCORD_ENTRY:${name}`),
-  exposes: [{ token: DISCORD_CLIENT, select: entry => entry.client }],
+  exposes: [
+    { token: DISCORD_CLIENT, select: entry => entry.client },
+    { token: DISCORD_REST, select: entry => entry.client.rest }
+  ],
   createEntry: startDiscordBot
 });
 
@@ -43,8 +48,9 @@ const DiscordBotsModule = createBotsModule<DiscordBotOptions, DiscordBotEntry, D
  * - `DiscordModule.forRoot(options)` → registers a bot from `DiscordBotOptions`
  * - `DiscordModule.forRootAsync({ name, useFactory, inject, imports })` → same, with options from a factory
  *
- * Each registration exports `DISCORD_OPTIONS(name)` and `DISCORD_CLIENT(name)`; inject the client
- * with `@InjectClient(name)`. Clients are destroyed on application shutdown.
+ * Each registration exports `DISCORD_OPTIONS(name)`, `DISCORD_CLIENT(name)` and `DISCORD_REST(name)`;
+ * inject them with `@InjectOptions(name)`, `@InjectClient(name)` and `@InjectRest(name)`.
+ * Decorated handlers bind at bootstrap; clients are destroyed on application shutdown.
  *
  * @example
  * ```ts

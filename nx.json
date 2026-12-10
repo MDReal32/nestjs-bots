@@ -9,6 +9,10 @@
     "typecheck": {
       "dependsOn": ["^build", "build"],
       "cache": true
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "cache": true
     }
   },
   "defaultBase": "master",
