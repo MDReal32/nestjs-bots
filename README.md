@@ -307,6 +307,7 @@ testing, provider overrides, raw update factories, and per-runner setup.
 - [`@mdreal/nestjs-grammy` docs](packages/nestjs-grammy/README.md) — core module reference
 - [`@mdreal/nestjs-grammy-testing` docs](packages/nestjs-grammy-testing/README.md) — testing guide
 - [`@mdreal/nestjs-discord` docs](packages/nestjs-discord/README.md) — Discord bots with discord.js
+- [`@mdreal/nestjs-discord-testing` docs](packages/nestjs-discord-testing/README.md) — testing Discord bots without connecting to Discord
 - [`@mdreal/nestjs-bots` docs](packages/nestjs-bots/README.md) — platform-neutral core shared by the bot modules
 - [`samples/simple-usage`](samples/simple-usage) — minimal working example app
 - [grammY documentation](https://grammy.dev/) — bot API & middleware

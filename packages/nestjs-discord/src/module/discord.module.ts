@@ -15,14 +15,14 @@
  */
 import { GatewayIntentBits } from "discord.js";
 
-import { createBotsModule, makeToken } from "@mdreal/nestjs-bots";
+import { createBotsModule } from "@mdreal/nestjs-bots";
 import { Module } from "@nestjs/common";
 
 import { DiscordDecoratorsBinder } from "../binder";
 import type { DiscordBotEntry } from "../registry";
 import { DiscordBotsRegistry } from "../registry";
 import { startDiscordBot } from "../runtime";
-import { DISCORD_CLIENT, DISCORD_OPTIONS, DISCORD_REST } from "../tokens";
+import { DISCORD_CLIENT, DISCORD_ENTRY, DISCORD_OPTIONS, DISCORD_REST } from "../tokens";
 import type { DiscordBotOptions } from "../types";
 import { DiscordRegistryModule } from "./registry.module";
 
@@ -31,7 +31,7 @@ const DiscordBotsModule = createBotsModule<DiscordBotOptions, DiscordBotEntry, D
   registry: DiscordBotsRegistry,
   binder: DiscordDecoratorsBinder,
   optionsToken: DISCORD_OPTIONS,
-  entryToken: name => makeToken(`DISCORD_ENTRY:${name}`),
+  entryToken: DISCORD_ENTRY,
   exposes: [
     { token: DISCORD_CLIENT, select: entry => entry.client },
     { token: DISCORD_REST, select: entry => entry.client.rest }

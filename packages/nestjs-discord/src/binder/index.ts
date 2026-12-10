@@ -15,3 +15,4 @@
  */
 
 export * from "./discord-decorators-binder";
+export { waitForDiscordHandlers } from "./tracking";

@@ -186,9 +186,11 @@ Parameter decorators: `@Ctx()` (the interaction, message or first event argument
 - **Errors:** a throwing handler goes to `onError`, or is logged with the NestJS `Logger`.
 - **Readiness:** bots are ready before handlers bind, so `clientReady` has already fired; use `onReady` instead.
 
-## Roadmap
+## Testing
 
-- A testing package with a mock Discord REST API and matchers
+[`@mdreal/nestjs-discord-testing`](../nestjs-discord-testing/README.md) runs bots without a gateway connection, on an
+in-memory REST API, with simulated interactions and matchers. `waitForDiscordHandlers(client)` resolves once every
+running handler of a client finished.
 
 ## License
 

@@ -2869,7 +2869,46 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@mdreal/nestjs-discord@workspace:packages/nestjs-discord":
+"@mdreal/nestjs-discord-testing@workspace:packages/nestjs-discord-testing":
+  version: 0.0.0-use.local
+  resolution: "@mdreal/nestjs-discord-testing@workspace:packages/nestjs-discord-testing"
+  dependencies:
+    "@mdreal/nestjs-bots": "npm:^0.1.0"
+    "@mdreal/nestjs-discord": "npm:^0.1.0"
+    "@microsoft/api-extractor": "npm:^7.60.1"
+    "@nestjs/common": "npm:^12.5.0"
+    "@nestjs/core": "npm:^12.5.0"
+    "@nestjs/testing": "npm:^12.5.0"
+    "@swc/core": "npm:^1.16.22"
+    "@swc/helpers": "npm:^0.5.24"
+    "@types/bun": "npm:^1.4.4"
+    "@types/node": "npm:^24.19.2"
+    discord.js: "npm:^14.28.1"
+    expect: "npm:^30.5.2"
+    reflect-metadata: "npm:^0.2.2"
+    typescript: "npm:^6.0.3"
+    unplugin-swc: "npm:^2.0.0"
+    vite: "npm:^8.3.8"
+    vite-plugin-dts: "npm:^5.1.2"
+    vitest: "npm:~5.1.0"
+  peerDependencies:
+    "@mdreal/nestjs-bots": ^0.1.0
+    "@mdreal/nestjs-discord": ^0.1.0
+    "@nestjs/common": ^10 || ^11 || ^12
+    "@nestjs/core": ^10 || ^11 || ^12
+    "@nestjs/testing": ^10 || ^11 || ^12
+    discord.js: ^14.22.0
+    expect: ">=28"
+    vitest: ">=1"
+  peerDependenciesMeta:
+    expect:
+      optional: true
+    vitest:
+      optional: true
+  languageName: unknown
+  linkType: soft
+
+"@mdreal/nestjs-discord@npm:^0.1.0, @mdreal/nestjs-discord@workspace:packages/nestjs-discord":
   version: 0.0.0-use.local
   resolution: "@mdreal/nestjs-discord@workspace:packages/nestjs-discord"
   dependencies:

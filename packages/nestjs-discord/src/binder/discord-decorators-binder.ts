@@ -24,6 +24,7 @@ import { type DiscordBotEntry, DiscordBotsRegistry } from "../registry";
 import { syncApplicationCommands } from "./commands";
 import { addProviderHandlers, createBotHandlerTable, createErrorReporter, scanProviderHandlers } from "./handlers";
 import { dispatchHears, dispatchInteraction } from "./routing";
+import { trackHandler } from "./tracking";
 import type { BotHandlerTable, HandlerRunner, ProviderClass, ProviderHandlers } from "./types";
 
 type ScannedProvider = { readonly ctor: ProviderClass; readonly handlers: ProviderHandlers };
@@ -97,18 +98,18 @@ export class DiscordDecoratorsBinder implements OnApplicationBootstrap {
       const listen = once ? client.once.bind(client) : client.on.bind(client);
 
       listen(event, (...args) => {
-        void run(handler, args);
+        trackHandler(client, run(handler, args));
       });
     }
 
     if (table.hears.length > 0) {
       client.on(Events.MessageCreate, message => {
-        dispatchHears(table, message, run).catch(reportDispatch);
+        trackHandler(client, dispatchHears(table, message, run).catch(reportDispatch));
       });
     }
 
     client.on(Events.InteractionCreate, interaction => {
-      dispatchInteraction(table, interaction, run).catch(reportDispatch);
+      trackHandler(client, dispatchInteraction(table, interaction, run).catch(reportDispatch));
     });
   }
 

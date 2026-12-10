@@ -15,10 +15,14 @@
  */
 import "reflect-metadata";
 
+// Decorator binder, and waiting for running handlers (for tests)
+export * from "./binder";
 // Handler decorators
 export * from "./decorators";
 // Core module
 export * from "./module";
+// Bot registry
+export * from "./registry";
 // Injection tokens and decorators
 export * from "./tokens";
 // Public types
