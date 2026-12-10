@@ -13,9 +13,6 @@ Read these first when planning or implementing:
 - `RULES.md` - repository governance, code style, and module boundaries.
 - `packages/nestjs-grammy/src/` - publishable library source.
 - `tests/` - existing test patterns.
-- `.planning/AGENT_RULES.md` - agent workflow and verification discipline.
-- `.planning/DOC_STANDARDS.md` - documentation layer expectations.
-- `.planning/runbooks/TASK_PLAYBOOKS.md` - reusable task checklists.
 
 ## Codebase Rules
 
