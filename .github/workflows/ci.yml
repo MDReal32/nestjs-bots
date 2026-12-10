@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [master]
+    branches: [master, next]
   workflow_dispatch:
     inputs:
       specifier:
@@ -129,3 +129,128 @@ jobs:
           yarn nx release publish "${args[@]}"
         env:
           NPM_CONFIG_PROVENANCE: "true"
+
+  # The next line: prereleases of the grammY packages on grammY 2.0, published to the `next` dist-tag.
+  # It lives in this workflow because npm trusts ci.yml, of any branch, to publish these packages.
+  release-next:
+    needs: checks
+    if: github.ref == 'refs/heads/next' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release-next
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      # Only the grammY packages have a next line; the other packages release from master alone.
+      NEXT_PROJECTS: "@mdreal/nestjs-grammy,@mdreal/nestjs-grammy-testing"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: next
+          fetch-depth: 0
+          fetch-tags: true
+          # Optional RELEASE_TOKEN: a PAT with contents + workflows write, for when GITHUB_TOKEN may not push tags.
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: yarn
+          registry-url: https://registry.npmjs.org
+
+      - name: Upgrade npm for OIDC trusted publishing
+        run: npm install -g npm@latest
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Build packages
+        run: yarn nx run-many -t build
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      # Versions come from npm and git tags, not package.json: a run that published but never pushed its
+      # release commit must not make the next run reuse that version.
+      - name: Resolve next version
+        id: resolve
+        run: node .github/scripts/next-version.mjs
+
+      - name: Push backfilled tags
+        if: steps.resolve.outputs.backfilled != ''
+        # Best effort: versions are resolved from npm, and the tags are backfilled again on the next run.
+        run: |
+          read -r -a tags <<< "$TAGS"
+          git push origin "${tags[@]}" || echo "::warning::Could not push tags $TAGS; set a RELEASE_TOKEN secret to push them"
+        env:
+          TAGS: ${{ steps.resolve.outputs.backfilled }}
+
+      - name: Check for package changes
+        id: changes
+        run: |
+          set -eo pipefail
+          # Latest grammY tag on this branch, stable or prerelease; "-" suffix sorts 1.2.3-next.N before 1.2.3.
+          last_tag=$(git -c versionsort.suffix=- tag --merged HEAD --list "@mdreal/nestjs-grammy@*" --sort=-v:refname | head -n1 || true)
+          if [ -n "$last_tag" ]; then
+            changed=$(git diff --name-only "$last_tag" HEAD -- packages/ | grep -E 'packages/[^/]+/(src/|package\.json)' || true)
+            if [ -z "$changed" ]; then
+              echo "::notice::No package src/package.json changes since $last_tag, skipping the release"
+              echo "release=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "release=true" >> "$GITHUB_OUTPUT"
+
+      - name: Version prerelease (version, changelog, tags)
+        id: version
+        if: steps.changes.outputs.release == 'true'
+        run: yarn nx release "$VERSION" --projects="$NEXT_PROJECTS" --skip-publish
+        env:
+          VERSION: ${{ steps.resolve.outputs.version }}
+
+      - name: Publish to the next dist-tag
+        id: publish
+        if: steps.changes.outputs.release == 'true'
+        run: yarn nx release publish --projects="$NEXT_PROJECTS" --tag next
+        env:
+          NPM_CONFIG_PROVENANCE: "true"
+
+      # Runs even when publishing failed or was cancelled: once any package version is on npm,
+      # git must get the matching release commit and tags.
+      - name: Push release commit and tags
+        if: always() && steps.version.outcome == 'success'
+        run: |
+          set -eo pipefail
+          read -r -a tags <<< "$(git tag --points-at HEAD | tr '\n' ' ')"
+          published=false
+          if [ "$PUBLISH_OUTCOME" = "success" ]; then
+            published=true
+          else
+            for tag in "${tags[@]}"; do
+              for _ in 1 2 3 4 5; do
+                if npm view "${tag%@*}@${tag##*@}" version >/dev/null 2>&1; then published=true; break; fi
+                sleep 5
+              done
+            done
+          fi
+          if [ "$published" != "true" ]; then
+            echo "::warning::Nothing was published; not pushing the release commit and tags"
+            exit 0
+          fi
+          if ! git push origin HEAD:next; then
+            # next moved while releasing: replay the release commit on top and move its tags with it
+            git fetch --quiet origin next
+            git rebase origin/next
+            for tag in "${tags[@]}"; do git tag --force --annotate "$tag" --message "$tag" HEAD; done
+            git push origin HEAD:next
+          fi
+          git push origin "${tags[@]}" || echo "::warning::Could not push tags; set a RELEASE_TOKEN secret to push them"
+        env:
+          PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
