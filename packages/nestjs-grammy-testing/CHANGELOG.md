@@ -1,3 +1,9 @@
+## 1.1.7 (2026-12-10)
+
+### 🧱 Updated Dependencies
+
+- Updated @mdreal/nestjs-grammy to 1.1.7
+
 ## 1.1.6 (2026-11-14)
 
 ### 🚀 Features

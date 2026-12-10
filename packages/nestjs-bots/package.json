@@ -1,6 +1,6 @@
 {
   "name": "@mdreal/nestjs-bots",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Platform-neutral core for NestJS bot modules — named injection tokens, per-bot logging, and a multi-bot registry. Used by @mdreal/nestjs-grammy.",
   "keywords": [
     "nestjs",

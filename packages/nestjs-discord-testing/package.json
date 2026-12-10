@@ -1,6 +1,6 @@
 {
   "name": "@mdreal/nestjs-discord-testing",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Testing utilities for @mdreal/nestjs-discord — bots without a gateway connection, an in-memory Discord REST API, simulated interactions and Jest/Vitest matchers.",
   "keywords": [
     "nestjs",

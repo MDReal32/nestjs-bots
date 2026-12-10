@@ -1,6 +1,6 @@
 {
   "name": "@mdreal/nestjs-discord",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "NestJS module for Discord bots with discord.js — named multi-bot registration, client injection, and a managed login/shutdown lifecycle.",
   "keywords": [
     "nestjs",
