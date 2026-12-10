@@ -15,13 +15,14 @@
  */
 import type { Context as GrammyContext } from "grammy";
 
+import { makeToken } from "@mdreal/nestjs-bots";
 import { type DynamicModule, Module, type Provider, type Type } from "@nestjs/common";
 import { DiscoveryModule } from "@nestjs/core";
 
 import { TelegramDecoratorsBinder } from "../binder";
 import { type BotEntry, TelegramBotsRegistry } from "../registry";
 import { TelegramBotRunner } from "../runtime";
-import { makeToken, TG_API, TG_BOT, TG_OPTIONS, TG_WEBHOOK_CALLBACK } from "../tokens";
+import { TG_API, TG_BOT, TG_OPTIONS, TG_WEBHOOK_CALLBACK } from "../tokens";
 import type { BotInstanceOptions, InjectInstances, TelegramModuleAsyncOptions } from "../types";
 import { RegistryModule } from "./registry.module";
 
