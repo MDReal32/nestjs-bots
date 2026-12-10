@@ -15,13 +15,14 @@
     "polling",
     "typescript"
   ],
-  "homepage": "https://github.com/MDReal32/nestjs-grammy#readme",
+  "homepage": "https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-grammy#readme",
   "bugs": {
-    "url": "https://github.com/MDReal32/nestjs-grammy/issues"
+    "url": "https://github.com/MDReal32/nestjs-bots/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/MDReal32/nestjs-grammy.git"
+    "url": "https://github.com/MDReal32/nestjs-bots.git",
+    "directory": "packages/nestjs-grammy"
   },
   "license": "Apache-2.0",
   "author": "MDReal",
