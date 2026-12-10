@@ -1,43 +1,57 @@
 # @mdreal/nestjs-discord-testing
 
-Testing utilities for [`@mdreal/nestjs-discord`](../nestjs-discord/README.md). Bots run without connecting to
-Discord: each test bot has a ready discord.js client whose REST calls go to an in-memory Discord API that records
-them. The tester simulates interactions, messages and events, waits for the handlers, and matchers check what the
-bot sent.
+[![npm version](https://img.shields.io/npm/v/@mdreal/nestjs-discord-testing)](https://www.npmjs.com/package/@mdreal/nestjs-discord-testing)
+[![Downloads](https://img.shields.io/npm/dw/@mdreal/nestjs-discord-testing)](https://www.npmjs.com/package/@mdreal/nestjs-discord-testing)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](./LICENSE)
 
-Handlers, middlewares and `@InjectClient(name)` work exactly as in production: test bots use the same tokens,
-registry and decorator binder as `DiscordModule`.
+> Test the Discord bots of [`@mdreal/nestjs-discord`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord)
+> without Discord: simulate slash commands, components, messages and events, and assert on what the bot sent.
+
+Each test bot has a ready discord.js client that never connects to the gateway. Its REST calls go to an in-memory
+Discord API, which records them.
+
+Test bots use the same tokens, registry and decorator binder as `DiscordModule`. Handlers, middlewares,
+`@InjectClient(name)` and command registration therefore run exactly as in production, and no token or network is
+needed.
+
+> **Status:** `0.x`. The API can change between minor versions.
 
 ## Installation
 
 ```bash
-npm install --save-dev @mdreal/nestjs-discord-testing
+npm install --save-dev @mdreal/nestjs-discord-testing @nestjs/testing
 ```
 
-Peer dependencies: `@mdreal/nestjs-discord`, `@nestjs/testing`, `discord.js`, and `vitest` or `expect` for matchers.
+- **Peer dependencies:** `@mdreal/nestjs-discord`, `discord.js` 14.22 or later, and `@nestjs/testing` 10, 11 or 12.
+- **For the matchers:** Vitest, or the standalone `expect` package.
 
-## Matchers
+## Register the matchers
 
-Register them once, in your test runner's setup file:
+Import your runner's entry once, from its setup file. It registers the matchers and adds their types to that
+runner's `expect`.
 
-| Runner         | Setup file entry                        |
-| -------------- | --------------------------------------- |
-| Vitest         | `@mdreal/nestjs-discord-testing/vitest` |
-| Jest           | `@mdreal/nestjs-discord-testing/jest`   |
-| Bun            | `@mdreal/nestjs-discord-testing/bun`    |
-| `expect` alone | `@mdreal/nestjs-discord-testing/expect` |
+| Runner        | Import                                            | Where                                    |
+| ------------- | ------------------------------------------------- | ---------------------------------------- |
+| Vitest        | `import "@mdreal/nestjs-discord-testing/vitest";` | `test.setupFiles`                        |
+| Jest          | `import "@mdreal/nestjs-discord-testing/jest";`   | `setupFilesAfterEnv`                     |
+| Bun           | `import "@mdreal/nestjs-discord-testing/bun";`    | `preload` in `bunfig.toml`               |
+| Other runners | `import "@mdreal/nestjs-discord-testing/expect";` | a setup file; needs the `expect` package |
 
-Each entry also adds the matcher types to that runner's `expect`.
+**Jest with NestJS 12:** NestJS 12 ships only as ESM, and Jest's CommonJS loader can load ESM only on Node 24.9 or
+later. On Node 24.9+, run Jest with `NODE_OPTIONS=--experimental-vm-modules`. On Node 22, use Vitest.
 
 ## Mode 1: test handlers in isolation
+
+`DiscordTestingModule.forRoot()` registers test bots and the modules you import, nothing else.
 
 ```ts
 import type { ChatInputCommandInteraction } from "discord.js";
 
-import { Ctx, SlashCommand } from "@mdreal/nestjs-discord";
-import { DiscordBotTester, DiscordTestingModule } from "@mdreal/nestjs-discord-testing";
 import { Injectable, Module } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+
+import { Ctx, SlashCommand } from "@mdreal/nestjs-discord";
+import { DiscordBotTester, DiscordTestingModule } from "@mdreal/nestjs-discord-testing";
 
 @Injectable()
 class PingCommand {
@@ -60,20 +74,25 @@ it("replies to /ping", async () => {
   await tester.slashCommand("ping");
 
   expect(tester).toHaveReplied("pong");
+  expect(tester).toHaveRegisteredCommands(["ping"]);
   await moduleRef.close();
 });
 ```
 
-Without `bots`, one bot named `"default"` is registered. Pass `bots: [{ name, botUser, applicationId, ...options }]`
-for others; every `DiscordBotOptions` field is optional. Each bot's tester is exported as `DISCORD_TESTER(name)`,
-and the first one as `DiscordBotTester`.
+- **Without `bots`:** one bot named `"default"` is registered.
+- **With `bots`:** each entry is `{ name, botUser?, applicationId?, ...DiscordBotOptions }`. Every field except
+  `name` is optional.
+- **Testers:** each bot's tester is provided as `DISCORD_TESTER(name)`, and the first bot's also as
+  `DiscordBotTester`.
 
 ## Mode 2: test the real `AppModule`
 
-`overrideDiscordBots` turns the bots your `AppModule` registers with `DiscordModule` into test bots. They keep their
-options and handlers but never connect to Discord.
+`overrideDiscordBots` turns the bots your `AppModule` registers with `DiscordModule` into test bots. They keep
+their options and handlers, but never connect to Discord. Apply your own provider overrides to the same builder.
 
 ```ts
+import { Test } from "@nestjs/testing";
+
 import { getDiscordTester, overrideDiscordBots } from "@mdreal/nestjs-discord-testing";
 
 const moduleRef = await overrideDiscordBots(Test.createTestingModule({ imports: [AppModule] }), "main").compile();
@@ -84,42 +103,35 @@ const tester = getDiscordTester(moduleRef, "main");
 
 ## Simulating
 
-Every method resolves once all handlers it triggered finished. Events come from the tester's default guild,
-channel and user (`tester.guildId`, `tester.channelId`, `tester.user`); pass `{ user, guildId, channelId }` to
-change them, and `guildId: null` for a DM.
+Each method resolves once every handler it triggered has finished. Events come from the tester's default guild,
+channel and user (`tester.guildId`, `tester.channelId` and `tester.user`). To change them, pass
+`{ user, guildId, channelId }`; use `guildId: null` for a DM.
 
 | Method                                             | Simulates                                                                      |
 | -------------------------------------------------- | ------------------------------------------------------------------------------ |
 | `slashCommand(path, { options })`                  | A slash command, e.g. `"admin users ban"` with `{ user: { username: "bob" } }` |
-| `autocomplete(path, { name, value }, { options })` | An autocomplete request while the user types `name`                            |
+| `autocomplete(path, { name, value }, { options })` | An autocomplete request while the user types in option `name`                  |
 | `userCommand(name, targetUser)`                    | A user context menu command                                                    |
 | `messageCommand(name, targetMessage)`              | A message context menu command                                                 |
 | `button(customId)`                                 | A button click                                                                 |
-| `selectMenu(customId, values, { componentType })`  | A select menu choice (string select by default)                                |
+| `selectMenu(customId, values, { componentType })`  | A select menu choice; a string select by default                               |
 | `modal(customId, { [fieldId]: value })`            | A modal submission with text inputs                                            |
 | `message(content, { message })`                    | A user message (`messageCreate`)                                               |
 | `emit(event, ...args)`                             | Any client event                                                               |
 
-Slash command options are typed by the command's registered definition: values of user, role, channel,
-mentionable and attachment options can be IDs or partial API objects, which the tester completes and resolves.
-An option the command does not declare throws.
+Slash command options are checked against the command's registered definition:
 
-## Inspecting
-
-- `tester.outgoing`: every message the bot sent (interaction responses, follow-ups, reply edits, channel messages).
-- `tester.interactionResponses`: every interaction response body.
-- `tester.errors`: errors thrown by handlers.
-- `tester.rest.calls`, `tester.rest.callsFor(method, route)`, `tester.rest.registeredCommands(guildId?)`.
-- `tester.reset()`: forgets calls and errors between tests.
-
-The REST API answers command registration, interaction responses, follow-ups, reply edits, deletes and channel
-messages. Any other route answers `404` until you add a responder:
+- **Object options:** user, role, channel, mentionable and attachment options take IDs or partial API objects. The
+  tester completes them and resolves them, as Discord would.
+- **Undeclared options:** an option the command does not declare throws.
 
 ```ts
-tester.rest.respond(call =>
-  call.method === "GET" && call.route === "/users/42" ? { id: "42", username: "x" } : undefined
-);
+await tester.slashCommand("admin users ban", { options: { user: { username: "bob" } } });
+await tester.button("order:confirm:42", { user: { username: "alice" } });
+await tester.message("!ping", { guildId: null });
 ```
+
+## Matchers
 
 | Matcher                                     | Passes when the bot...                                    |
 | ------------------------------------------- | --------------------------------------------------------- |
@@ -134,11 +146,46 @@ tester.rest.respond(call =>
 | `toHaveSentMessage(content?)`               | sent a channel message                                    |
 | `toHaveSentMessageTo(channelId, content?)`  | sent a message to that channel                            |
 | `toHaveSentEmbed(partialEmbed)`             | sent any message with a matching embed                    |
-| `toHaveRegisteredCommands(names, guildId?)` | registered exactly these commands                         |
+| `toHaveRegisteredCommands(names, guildId?)` | registered exactly these commands, globally or in a guild |
 | `toHaveCalledRest(method, route)`           | called a REST route (string or `RegExp`)                  |
 | `toHaveFailed(message?)`                    | had a handler throw                                       |
 
 `content` and `message` are a string (exact) or a `RegExp`.
+
+## Inspecting
+
+- `tester.outgoing`: every message the bot sent, whichever way: interaction responses, follow-ups, reply edits and
+  channel messages.
+- `tester.interactionResponses`: every interaction response body.
+- `tester.errors`: the errors that handlers threw.
+- `tester.client`: the bot's discord.js client.
+- `tester.rest`: the in-memory API, with `calls`, `callsFor(method, route)` and `registeredCommands(guildId?)`.
+- `tester.settle()`: waits for running handlers, e.g. after you emit events on `tester.client` yourself.
+- `tester.reset()`: forgets the recorded calls and errors between tests. Registered commands stay.
+
+## The in-memory REST API
+
+It answers these requests:
+
+- command registration;
+- interaction responses, follow-ups, reply edits and deletes;
+- channel messages.
+
+Any other route answers `404` until you add a responder. A responder returns the response body, or `undefined` to
+pass:
+
+```ts
+tester.rest.respond(call =>
+  call.method === "GET" && call.route === "/users/42" ? { id: "42", username: "x" } : undefined
+);
+```
+
+## Limitations
+
+- **Gateway:** there is none. Guilds, channels and users exist only when an event or simulation brings them in.
+- **REST:** routes beyond those listed above need a responder.
+- **discord.js versions:** test clients feed events through discord.js's internal managers. A discord.js release
+  that changes them can break the testing package before it breaks your bot.
 
 ## License
 

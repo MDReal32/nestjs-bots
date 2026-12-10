@@ -1,168 +1,151 @@
 # @mdreal/nestjs-grammy
 
 [![npm version](https://img.shields.io/npm/v/@mdreal/nestjs-grammy)](https://www.npmjs.com/package/@mdreal/nestjs-grammy)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](./LICENSE)
 [![Downloads](https://img.shields.io/npm/dw/@mdreal/nestjs-grammy)](https://www.npmjs.com/package/@mdreal/nestjs-grammy)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](./LICENSE)
 
-**A fully-typed, decorator-driven [NestJS](https://nestjs.com) module for building Telegram bots with [grammY](https://grammy.dev/).**
+> Telegram bots for NestJS, built on [grammY](https://grammy.dev): register each bot as a module and write its
+> handlers as decorated methods of your providers.
 
-This package provides a clean, modular approach to integrating grammY bots into your NestJS applications. It is designed for developers who value **SOLID principles**, **KISS design**, and first-class TypeScript support.
+`TelegramModule` creates a grammY `Bot` for each registration and starts it with long polling, or prepares it for a
+webhook. At bootstrap it binds the decorated methods of your providers to the bot, and publishes commands that have
+a description to Telegram's command menu.
 
----
-
-## ✨ Highlights
-
-- **Dynamic NestJS Module**
-  Easily register one or multiple Telegram bots with `TelegramModule.forRoot()` / `forRootAsync()`.
-
-- **Multiple Bots in One App**
-  Run any number of bots in a single NestJS instance. Each bot has a unique name and isolated scope.
-
-- **Decorator-based API**
-  Write expressive and concise handlers with decorators:
-  - `@Command("...", { description, isHidden })`, `@Hears("...")`, `@On("...")`, `@Use()`
-  - Parameter decorators: `@Ctx()` (the grammY `Context`) and `@Args()` (`[ctx, next]`); without them a handler receives `(ctx, next)`
-  - `@Scope`, `@Scopes`, `@Hears`, `@Use`, `@Ctx` and `@Args` are the shared decorators of [`@mdreal/nestjs-bots`](../nestjs-bots/README.md)
-  - Shorthands: `@Start()`, `@Help()` — accept the same `CommandOptions`
-  - `@Conversation("name")` for conversational flows (requires `@grammyjs/conversations`)
-  - Commands are auto-registered via `bot.api.setMyCommands()` at bootstrap
-
-- **Scoped Handlers**
-  `@Scope("botName")` / `@Scopes([...])` let you control which bot executes which handler.
-
-- **Elegant Dependency Injection**
-  Inject instances directly into services:
-  - `@InjectBot("name")`
-  - `@InjectApi("name")`
-  - `@InjectWebhook("name")`
-  - `@InjectOptions("name")`
-
-- **Nest-style Integration**
-  Uses Nest’s `DiscoveryService` to auto-wire handlers at bootstrap. No manual plumbing required.
-
-- **Flexible Runtime**
-  Choose between **polling** or **webhook** mode per bot. Supports grammY plugins, middlewares, logging, and rate limiting.
-
----
-
-## 📦 Installation
+## Installation
 
 ```bash
-pnpm add @mdreal/nestjs-grammy
-# peer dependencies (required in your app)
-pnpm add @nestjs/common @nestjs/core reflect-metadata
+npm install @mdreal/nestjs-grammy
 ```
 
----
+- **Peer dependencies:** `@nestjs/common` and `@nestjs/core` 10, 11 or 12, and `reflect-metadata`.
+- **grammY** comes with the package.
+- **Conversations (optional):** install `@grammyjs/conversations` 2 to use `@Conversation()`.
 
-## 🚀 Getting Started
-
-### Single Bot Setup
+## Quick start
 
 ```ts
-import { TelegramModule } from "@mdreal/nestjs-grammy";
 import { Module } from "@nestjs/common";
 
+import { TelegramModule } from "@mdreal/nestjs-grammy";
+
+import { BotHandlers } from "./bot.handlers";
+
 @Module({
-  imports: [
-    TelegramModule.forRoot({
-      name: "mybot",
-      token: process.env.TELEGRAM_TOKEN!,
-      mode: "auto", // "auto" | "polling" | "webhook"
-      logging: true // use NestJS logger
-    })
-  ]
+  imports: [TelegramModule.forRoot({ name: "main", token: process.env.TELEGRAM_TOKEN!, logging: true })],
+  providers: [BotHandlers]
 })
 export class AppModule {}
 ```
 
-### Basic Handler
-
 ```ts
 import type { Context } from "grammy";
 
-import { Command, Help, Start } from "@mdreal/nestjs-grammy";
 import { Injectable } from "@nestjs/common";
+
+import { Command, Hears, Help, Start } from "@mdreal/nestjs-grammy";
 
 @Injectable()
 export class BotHandlers {
   @Start({ description: "Start the bot" })
   async onStart(ctx: Context) {
-    await ctx.reply("Welcome to the bot!");
+    await ctx.reply("Welcome!");
   }
 
   @Help({ description: "Show help" })
   async onHelp(ctx: Context) {
-    await ctx.reply("Available commands: /start, /help");
+    await ctx.reply("Try /start or say ping");
   }
 
-  @Command("secret", { description: "Admin only", isHidden: true })
+  @Command("secret", { description: "Admins only", isHidden: true })
   async onSecret(ctx: Context) {
     await ctx.reply("Shh.");
   }
-}
-```
 
-> Commands without `isHidden: true` are automatically registered with Telegram via `setMyCommands()` at bootstrap.
-
----
-
-## 🤖 Multiple Bots Example
-
-```ts
-import type { Context } from "grammy";
-
-import { Command, Scope } from "@mdreal/nestjs-grammy";
-import { Injectable } from "@nestjs/common";
-
-@Module({
-  imports: [
-    TelegramModule.forRoot({ name: "alpha", token: process.env.TG_ALPHA! }),
-    TelegramModule.forRoot({ name: "beta", token: process.env.TG_BETA! })
-  ]
-})
-export class AppModule {}
-
-@Injectable()
-@Scope("beta") // binds only to the "beta" bot
-export class BetaHandlers {
-  @Command("ping")
+  @Hears("ping")
   async onPing(ctx: Context) {
-    await ctx.reply("pong from beta bot");
+    await ctx.reply("pong");
   }
 }
 ```
 
----
+`/start` and `/help` appear in the command menu. `/secret` works, but it is not listed there.
 
-## 💬 Conversations
+## Handlers
 
-Conversational flows are supported via the optional [`@grammyjs/conversations`](https://grammy.dev/plugins/conversations) peer dependency.
+Decorate the methods of any provider. They bind to every bot, or only to the bots named with `@Scope` or `@Scopes`.
 
-```bash
-pnpm add @grammyjs/conversations
+| Decorator                             | Handles                                                                                             |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `@Command(name, options?)`            | The `/name` command. With a `description` it is listed in the command menu, unless `isHidden: true` |
+| `@Start(options?)`, `@Help(options?)` | Shorthands for `@Command("start", options)` and `@Command("help", options)`                         |
+| `@Hears(text \| regex)`               | Text messages that equal the string or match the pattern                                            |
+| `@On(filter)`                         | Any grammY [filter query](https://grammy.dev/guide/filter-queries), e.g. `"message:photo"`          |
+| `@KeyboardCallback(data \| regex)`    | Inline keyboard button presses, by their `callback_data`                                            |
+| `@Conversation(name?)`                | A conversation, entered with `ctx.conversation.enter(name)`; the name defaults to the method name   |
+| `@Use(...middlewares)`                | grammY middlewares that run before the handler: the class's first, then the method's                |
+| `@Scope(name)`, `@Scopes(names)`      | Binds the class's handlers to those bots only                                                       |
+
+A handler is called with grammY's `(ctx, next)`. To choose the arguments, use parameter decorators: `@Ctx()` gives
+the context and `@Args()` gives `[ctx, next]`. Once a handler uses one, every parameter needs one.
+
+`@Scope`, `@Scopes`, `@Hears`, `@Use`, `@Ctx` and `@Args` come from
+[`@mdreal/nestjs-bots`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-bots) and are re-exported here, so
+they work the same way on every platform.
+
+```ts
+import { type Context, InlineKeyboard, type MiddlewareFn } from "grammy";
+
+import { Injectable } from "@nestjs/common";
+
+import { Command, Ctx, KeyboardCallback, On, Use } from "@mdreal/nestjs-grammy";
+
+const logUpdates: MiddlewareFn<Context> = async (ctx, next) => {
+  console.log("update", ctx.update.update_id);
+  await next();
+};
+
+@Injectable()
+@Use(logUpdates)
+export class PhotoHandlers {
+  @On("message:photo")
+  async onPhoto(@Ctx() ctx: Context) {
+    await ctx.reply("Nice photo. Keep it?", {
+      reply_markup: new InlineKeyboard().text("Keep", "photo:keep").text("Delete", "photo:delete")
+    });
+  }
+
+  @KeyboardCallback(/^photo:/)
+  async onChoice(ctx: Context) {
+    await ctx.answerCallbackQuery(ctx.callbackQuery?.data === "photo:keep" ? "Kept" : "Deleted");
+  }
+}
 ```
 
-Mark any method with `@Conversation()` and the binder will automatically install the `conversations()` middleware and register the handler with `createConversation()` at bootstrap.
+### Conversations
+
+The module adds the `conversations()` middleware, and registers every `@Conversation()` method with
+`createConversation()`. To configure the middleware, for example its storage, pass the bot's `conversations`
+option.
 
 ```ts
 import type { Context } from "grammy";
 
 import type { Conversation as Conv, ConversationFlavor } from "@grammyjs/conversations";
-import { Conversation, Start } from "@mdreal/nestjs-grammy";
 import { Injectable } from "@nestjs/common";
 
-type MyContext = ConversationFlavor<Context>;
+import { Conversation, Start } from "@mdreal/nestjs-grammy";
+
+type BotContext = ConversationFlavor<Context>;
 
 @Injectable()
-export class BotHandlers {
+export class SignupHandlers {
   @Start()
-  async onStart(ctx: MyContext) {
-    await ctx.conversation.enter("collect");
+  async onStart(ctx: BotContext) {
+    await ctx.conversation.enter("signup");
   }
 
-  @Conversation("collect")
-  async collect(conversation: Conv<MyContext>, ctx: MyContext) {
+  @Conversation("signup")
+  async signup(conversation: Conv<BotContext>, ctx: BotContext) {
     await ctx.reply("What is your name?");
     const { message } = await conversation.waitFor("message:text");
     await ctx.reply(`Hello, ${message.text}!`);
@@ -170,102 +153,154 @@ export class BotHandlers {
 }
 ```
 
-> **Note:** The `@Conversation` name (e.g. `"collect"`) must match the string passed to `ctx.conversation.enter("collect")`.
-> If no name is provided, the method name is used as the conversation identifier.
-
----
-
-## 💉 Dependency Injection
+## Multiple bots
 
 ```ts
-import type { Api, Bot } from "grammy";
+import { Injectable, Module } from "@nestjs/common";
+import type { Context } from "grammy";
 
-import { InjectApi, InjectBot } from "@mdreal/nestjs-grammy";
-import { Injectable } from "@nestjs/common";
+import { Command, Scope, TelegramModule } from "@mdreal/nestjs-grammy";
 
 @Injectable()
-export class BotService {
-  constructor(
-    @InjectBot("mybot") private readonly bot: Bot,
-    @InjectApi("mybot") private readonly api: Api
-  ) {}
+@Scope("support")
+export class SupportHandlers {
+  @Command("ticket", { description: "Open a ticket" })
+  async onTicket(ctx: Context) {
+    await ctx.reply("Ticket opened");
+  }
+}
 
-  async notify(chatId: number, message: string) {
-    await this.api.sendMessage(chatId, message);
+@Module({
+  imports: [
+    TelegramModule.forRoot({ name: "main", token: process.env.TELEGRAM_MAIN_TOKEN! }),
+    TelegramModule.forRoot({ name: "support", token: process.env.TELEGRAM_SUPPORT_TOKEN! })
+  ],
+  providers: [SupportHandlers]
+})
+export class AppModule {}
+```
+
+`/ticket` exists only on the `support` bot. A class without `@Scope` or `@Scopes` binds to both.
+
+## Async configuration
+
+```ts
+TelegramModule.forRootAsync({
+  name: "main",
+  imports: [ConfigModule],
+  inject: [ConfigService],
+  useFactory: (config: ConfigService) => ({
+    token: config.getOrThrow("TELEGRAM_TOKEN"),
+    logging: true
+  })
+});
+```
+
+## Webhooks
+
+With `mode: "auto"` (the default), a bot whose options include `webhook.url` runs as a webhook. Its remaining
+`webhook` fields are grammY's `setWebhook` options. At bootstrap the module calls `setWebhook`, and
+`@InjectWebhook(name)` provides a Node.js HTTP handler for your route:
+
+```ts
+import type { IncomingMessage, ServerResponse } from "node:http";
+
+import { Controller, Post, Req, Res } from "@nestjs/common";
+
+import { InjectWebhook } from "@mdreal/nestjs-grammy";
+
+type WebhookHandler = (req: IncomingMessage, res: ServerResponse) => Promise<void>;
+
+@Controller("telegram")
+export class TelegramWebhookController {
+  constructor(@InjectWebhook("main") private readonly handleUpdate: WebhookHandler) {}
+
+  @Post()
+  async receive(@Req() req: IncomingMessage, @Res() res: ServerResponse) {
+    if (req.headers["x-telegram-bot-api-secret-token"] !== process.env.TELEGRAM_WEBHOOK_SECRET) {
+      res.statusCode = 401;
+      res.end();
+      return;
+    }
+    await this.handleUpdate(req, res);
   }
 }
 ```
 
----
-
-## ⚙️ Configuration Options
-
 ```ts
 TelegramModule.forRoot({
-  name: "mybot",
-  token: "...",
-  mode: "auto" | "polling" | "webhook",
-  apiPlugins: [], // register grammY API plugins
-  rateLimit: {}, // in-memory rate limiting
-  middlewares: [], // custom grammY middlewares
-  polling: {}, // PollingOptions
-  webhook: { url: "" }, // WebhookOptions
-  logging: true, // enable NestJS logger
-  onError: err => {},
-  onStart: info => {}
+  name: "main",
+  token: process.env.TELEGRAM_TOKEN!,
+  webhook: { url: "https://example.com/telegram", secret_token: process.env.TELEGRAM_WEBHOOK_SECRET }
 });
+
+const app = await NestFactory.create(AppModule, { bodyParser: false });
 ```
 
----
+- **Raw body:** the handler reads the raw request body, so the app must not parse it first. Pass
+  `bodyParser: false` as above.
+- **Secret token:** the handler does not check `secret_token`, so the controller compares the header itself.
+- **Polling bots:** `@InjectWebhook(name)` is `undefined` for a bot that polls.
 
-## 🧭 Roadmap
+## Injection
 
-### ✅ Implemented
+| Decorator              | Token                       | Value                                   |
+| ---------------------- | --------------------------- | --------------------------------------- |
+| `@InjectBot(name)`     | `TG_BOT(name)`              | The grammY `Bot`                        |
+| `@InjectApi(name)`     | `TG_API(name)`              | The bot's `Api` (`bot.api`)             |
+| `@InjectWebhook(name)` | `TG_WEBHOOK_CALLBACK(name)` | The webhook HTTP handler (webhook mode) |
+| `@InjectOptions(name)` | `TG_OPTIONS(name)`          | The bot's `BotInstanceOptions`          |
 
-- Core decorators: `@Command`, `@Start`, `@Help`, `@Hears`, `@On`, `@Use`, `@KeyboardCallback` — commands auto-register via `setMyCommands()` using `CommandOptions`
-- Multi-bot support with `@Scope` / `@Scopes`
-- Injection helpers: `@InjectBot`, `@InjectApi`, `@InjectWebhook`, `@InjectOptions`
-- Auto-binding via `DiscoveryService`
-- `@Conversation()` — optional conversational flows via `@grammyjs/conversations`, with configurable `conversations` options (storage, plugins, hooks)
+```ts
+import type { Api } from "grammy";
 
-### 🚧 Planned Built-ins
+import { Injectable } from "@nestjs/common";
 
-- `@AdminOnly()` — restricts handlers to configured admin user IDs
-- `@PrivateChat()` / `@GroupChat()` — run handlers only in specific chat types
-- `@Throttle(ms)` — simple per-user throttling for spam control
-- `@Alias("...")` — define multiple triggers for the same command
-- `@Fallback()` — catch-all handler for unrecognized input
-- Auto-generated `/help` that aggregates registered commands (today `@Help()` is only a handler shorthand for `@Command("help")`)
+import { InjectApi } from "@mdreal/nestjs-grammy";
 
-### 🚫 Won't Implement
+@Injectable()
+export class NotificationsService {
+  constructor(@InjectApi("main") private readonly api: Api) {}
 
-- ~~`@InlineQuery()`~~ / ~~`@ChosenInlineResult()`~~ / ~~`@CallbackQuery("...")`~~ — use `@On(...)` or handle inside `@Conversation`
+  notify(chatId: number, text: string) {
+    return this.api.sendMessage(chatId, text);
+  }
+}
+```
 
-### 🛠 Infrastructure
+## Options
 
-- CLI generator: `nest g handler` for scaffolded handlers with decorators
-- Graceful shutdown hooks (`bot.stop()` integration with Nest lifecycle)
-- Example starter projects (REST + bot hybrid apps)
+| Option          | Type                                    | Description                                                                           |
+| --------------- | --------------------------------------- | ------------------------------------------------------------------------------------- |
+| `name`          | `string`                                | Unique bot name, used by the injection decorators and `@Scope`                        |
+| `token`         | `string`                                | Bot token from [@BotFather](https://t.me/BotFather)                                   |
+| `mode`          | `"auto" \| "polling" \| "webhook"`      | `"auto"` (default) uses a webhook when `webhook.url` is set, and polling otherwise    |
+| `polling`       | `PollingOptions`                        | grammY polling options                                                                |
+| `webhook`       | `{ url } & setWebhook options`          | Webhook URL and `setWebhook` options                                                  |
+| `apiPlugins`    | `((api: Api) => void)[]`                | Configure `bot.api`, e.g. `api => api.config.use(autoRetry())`                        |
+| `rateLimit`     | `{ enabled, windowMs, max, key }`       | In-memory limiter: by default 20 updates per user per 10 s; extra updates are dropped |
+| `middlewares`   | `MiddlewareFn[]`                        | grammY middlewares for every update, after the rate limiter                           |
+| `conversations` | `ConversationOptions`                   | Options for the `conversations()` middleware                                          |
+| `logging`       | `boolean \| { enabled, level }`         | Logs with the `TelegramBot:<name>` context; off when omitted                          |
+| `onError`       | `(err: unknown, ctx?: Context) => void` | Errors thrown by middlewares and handlers; without it they are logged                 |
+| `onStart`       | `(info: { name, mode }) => void`        | Called once the bot polls or its webhook is set                                       |
 
----
+**Order:** `apiPlugins` run first, then the rate limiter, `middlewares`, the conversations middleware and the
+decorated handlers. While polling, updates from the same chat and user are handled one at a time
+(`@grammyjs/runner`'s `sequentialize`).
 
-## 📖 Documentation & References
+## Limitations
 
-- [grammY Documentation](https://grammy.dev/) — for bot API & middleware
-- [NestJS Documentation](https://docs.nestjs.com/) — for framework fundamentals
+- **Shutdown:** bots are not stopped when the application shuts down. A polling bot keeps polling until the process
+  exits.
+- **Rate limiter:** it is per process, so instances behind a load balancer each keep their own counts.
 
-This library bridges the two worlds: **ergonomics of grammY** inside the **structured environment of NestJS**.
+## Testing
 
----
+[`@mdreal/nestjs-grammy-testing`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-grammy-testing)
+sends updates through the real bot pipeline, records Bot API calls without hitting Telegram, and adds matchers such
+as `toHaveRepliedWithText`.
 
-## 🤝 Contributing
+## License
 
-Contributions, issues, and feature requests are welcome.
-Please open an issue to discuss ideas before submitting PRs.
-
----
-
-## 📄 License
-
-Licensed under the [Apache License 2.0](./LICENSE).  
-Copyright © 2025 [MDReal](https://github.com/mdreal)
+Licensed under the [Apache License 2.0](./LICENSE).
