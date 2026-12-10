@@ -79,10 +79,14 @@ export const createBotsModule = <TOptions extends BotModuleOptions, TEntry, TReg
      *
      * The factory result is merged with `name` before the bot is created.
      *
+     * @typeParam TDeps - The providers injected into `useFactory`, inferred from `inject`.
      * @param asyncOptions - The bot name, the options factory and its dependencies.
      * @returns A `DynamicModule` exporting the options token and every exposed token.
      */
-    static forRootAsync(this: Type, asyncOptions: BotsModuleAsyncOptions<TOptions>): DynamicModule {
+    static forRootAsync<TDeps extends readonly Class[] = readonly Class[]>(
+      this: Type,
+      asyncOptions: BotsModuleAsyncOptions<TOptions, TDeps>
+    ): DynamicModule {
       const { name } = asyncOptions;
 
       return buildBotsDynamicModule({
@@ -93,7 +97,7 @@ export const createBotsModule = <TOptions extends BotModuleOptions, TEntry, TReg
         optionsProvider: {
           provide: definition.optionsToken(name),
           inject: [...(asyncOptions.inject ?? [])],
-          useFactory: async (...deps: InjectInstances<readonly Class[]>) => ({
+          useFactory: async (...deps: InjectInstances<TDeps>) => ({
             ...(await asyncOptions.useFactory(...deps)),
             name
           })

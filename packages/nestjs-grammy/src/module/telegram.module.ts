@@ -15,8 +15,8 @@
  */
 import type { Context as GrammyContext } from "grammy";
 
-import { createBotsModule, makeToken } from "@mdreal/nestjs-bots";
-import { type DynamicModule, Module, type Type } from "@nestjs/common";
+import { type Class, createBotsModule, makeToken } from "@mdreal/nestjs-bots";
+import { type DynamicModule, Module } from "@nestjs/common";
 
 import { TelegramDecoratorsBinder } from "../binder";
 import { type BotEntry, TelegramBotsRegistry } from "../registry";
@@ -90,7 +90,7 @@ export class TelegramModule extends TelegramBotsModule {
    */
   declare static forRootAsync: <
     TContext extends GrammyContext = GrammyContext,
-    TDeps extends readonly Type[] = readonly Type[]
+    TDeps extends readonly Class[] = readonly Class[]
   >(
     asyncOptions: TelegramModuleAsyncOptions<TContext, TDeps>
   ) => DynamicModule;
