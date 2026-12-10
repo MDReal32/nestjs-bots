@@ -14,11 +14,15 @@
  * limitations under the License.
  */
 
+export type * from "./bot-middleware";
 export type * from "./bot-module-options";
+export type * from "./bot-param-meta";
+export type * from "./bot-param-resolvers";
 export type * from "./bots-module-async-options";
 export type * from "./bots-module-definition";
 export type * from "./bots-module-exposure";
 export type * from "./class";
+export type * from "./hears-meta";
 export type * from "./inject-instances";
 export type * from "./log-level";
 export type * from "./logger-fn";

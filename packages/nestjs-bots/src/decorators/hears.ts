@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 MDReal
+ * Copyright 2026 MDReal
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,38 +13,27 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
+import { BOTS_META_KEYS } from "../metadata/bots-meta-keys";
 import type { HearsMeta } from "../types";
-import { META_KEYS } from "./meta-keys";
 
 /**
- * `@Hears` decorator
+ * `@Hears(trigger)`
  *
- * Registers a handler method for messages matching the given trigger.
- * Triggers can be a **string** (exact match) or a **regular expression**.
+ * Handles text messages that equal `trigger` (a string) or match it (a `RegExp`).
  *
  * @example
  * ```ts
- * @Injectable()
- * export class BotHandlers {
- *   @Hears("hello")
- *   async onHello(ctx: Context) {
- *     await ctx.reply("Hi there!");
- *   }
- *
- *   @Hears(/bye/i)
- *   async onBye(ctx: Context) {
- *     await ctx.reply("Goodbye!");
- *   }
- * }
+ * @Hears(/^hello/i)
+ * onHello() {}
  * ```
  *
- * @param trigger - String or RegExp to match incoming messages against.
- * @returns Method decorator storing metadata for `TelegramDecoratorsBinder`.
+ * @param trigger - Exact text or a pattern.
+ * @returns A method decorator.
  */
 export const Hears = (trigger: string | RegExp) => (target: object, propertyKey: string | symbol) => {
   const ctor = target.constructor;
-
-  const hears = (Reflect.getMetadata(META_KEYS.HEARS, ctor) as HearsMeta[] | undefined) ?? [];
+  const hears = (Reflect.getMetadata(BOTS_META_KEYS.HEARS, ctor) as HearsMeta[] | undefined) ?? [];
   hears.push({ method: propertyKey, trigger });
-  Reflect.defineMetadata(META_KEYS.HEARS, hears, ctor);
+  Reflect.defineMetadata(BOTS_META_KEYS.HEARS, hears, ctor);
 };

@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 MDReal
+ * Copyright 2026 MDReal
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,8 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { createBotParamDecorator } from "./create-bot-param-decorator";
 
-export interface HearsMeta {
-  method: string | symbol;
-  trigger: string | RegExp;
-}
+/**
+ * `@Ctx()`
+ *
+ * Injects the handler context: the platform's main event object, e.g. the Discord interaction or message.
+ */
+export const Ctx = createBotParamDecorator("ctx");

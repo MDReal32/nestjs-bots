@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 MDReal
+ * Copyright 2026 MDReal
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,15 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { META_KEYS } from "../meta-keys";
+import { BOTS_META_KEYS } from "./bots-meta-keys";
 
 /**
- * `Scopes`
+ * Reads the bot names a provider class is scoped to with `@Scope` / `@Scopes`.
  *
- * Restricts a provider to a list of configured bot scopes.
- * @param names - The target names.
- * @returns Returns the computed result.
+ * @param ctor - The provider class.
+ * @returns The scoped bot names, or an empty array when the class is not scoped.
  */
-export const Scopes = (names: readonly string[]) => (target: object) => {
-  Reflect.defineMetadata(META_KEYS.SCOPES, [...names], target);
-};
+export const readScopes = (ctor: object) =>
+  (Reflect.getMetadata(BOTS_META_KEYS.SCOPES, ctor) as string[] | undefined) ?? [];

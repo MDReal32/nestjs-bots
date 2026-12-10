@@ -16,28 +16,16 @@
 
 /**
  * Metadata keys used by decorators to attach runtime information
- * (commands, middlewares, filters, scopes) to providers.
+ * (commands, filters, conversations, keyboard callbacks) to providers.
  *
  * These symbols ensure no collisions with other metadata in the app.
  */
 export const META_KEYS = {
-  /** Class-level middlewares (applied to all handlers in a provider). */
-  CLASS_USE: Symbol("tg:class:use"),
-
-  /** Method-level middlewares (applied to a single handler). */
-  METHOD_USE: Symbol("tg:method:use"),
-
   /** Registered `/command` handlers. */
   COMMANDS: Symbol("tg:commands"),
 
-  /** Registered `@Hears` triggers (string or RegExp). */
-  HEARS: Symbol("tg:hears"),
-
   /** Registered `@On` filters (raw grammY event strings). */
   ON: Symbol("tg:on"),
-
-  /** Registered scopes (`@Scope` / `@Scopes`) for multi-bot apps. */
-  SCOPES: Symbol("tg:scopes"),
 
   /** Registered `@Conversation` handlers (requires `@grammyjs/conversations`). */
   CONVERSATIONS: Symbol("tg:conversations"),

@@ -43,7 +43,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@swc/helpers": "^0.5.24"
+    "@swc/helpers": "^0.5.24",
+    "rxjs": "^7.8.2"
   },
   "devDependencies": {
     "@microsoft/api-extractor": "^7.60.1",

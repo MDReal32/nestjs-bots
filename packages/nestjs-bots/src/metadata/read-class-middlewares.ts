@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 MDReal
+ * Copyright 2026 MDReal
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,15 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { META_KEYS } from "../meta-keys";
+import { BOTS_META_KEYS } from "./bots-meta-keys";
 
 /**
- * `Scope`
+ * Reads the middlewares registered with `@Use` on a class.
  *
- * Restricts a provider to a single configured bot scope.
- * @param name - The target name.
- * @returns Returns the computed result.
+ * @typeParam TMiddleware - The platform's middleware type.
+ * @param ctor - The provider class.
+ * @returns The class middlewares, in registration order.
  */
-export const Scope = (name: string) => (target: object) => {
-  Reflect.defineMetadata(META_KEYS.SCOPES, [name], target);
-};
+export const readClassMiddlewares = <TMiddleware>(ctor: object) =>
+  (Reflect.getMetadata(BOTS_META_KEYS.CLASS_USE, ctor) as TMiddleware[] | undefined) ?? [];

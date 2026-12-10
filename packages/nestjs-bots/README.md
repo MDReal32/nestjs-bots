@@ -22,16 +22,20 @@ Peer dependency: `@nestjs/common` 10, 11 or 12.
 
 ## API
 
-| Export                                       | Kind     | Purpose                                                                                |
-| -------------------------------------------- | -------- | -------------------------------------------------------------------------------------- |
-| `createBotsModule(definition)`               | function | Base module class with `forRoot` / `forRootAsync` and the wiring every platform shares |
-| `BotsModuleDefinition`, `BotsModuleExposure` | types    | What a platform supplies to `createBotsModule`                                         |
-| `BotModuleOptions`, `BotsModuleAsyncOptions` | types    | Options every bot registration has in common, sync and async                           |
-| `BotsRegistry<TEntry>`                       | class    | In-memory registry of named bot entries, with duplicate-binding protection             |
-| `makeToken(name)` / `Token`                  | function | Branded string used as a NestJS injection token                                        |
-| `makeLogger(context, cfg?)`                  | function | NestJS `Logger` filtered by `LoggingOptions`, or a no-op logger when disabled          |
-| `LoggingOptions`, `LogLevel`, `LoggerFn`     | types    | Per-bot logging configuration                                                          |
-| `Class<T>`, `InjectInstances<T>`             | types    | Abstract constructor type and the instances of an `inject` list                        |
+| Export                                                                                                        | Kind       | Purpose                                                                                |
+| ------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------- |
+| `createBotsModule(definition)`                                                                                | function   | Base module class with `forRoot` / `forRootAsync` and the wiring every platform shares |
+| `BotsModuleDefinition`, `BotsModuleExposure`                                                                  | types      | What a platform supplies to `createBotsModule`                                         |
+| `BotModuleOptions`, `BotsModuleAsyncOptions`                                                                  | types      | Options every bot registration has in common, sync and async                           |
+| `BotsRegistry<TEntry>`                                                                                        | class      | In-memory registry of named bot entries, with duplicate-binding protection             |
+| `makeToken(name)` / `Token`                                                                                   | function   | Branded string used as a NestJS injection token                                        |
+| `makeLogger(context, cfg?)`                                                                                   | function   | NestJS `Logger` filtered by `LoggingOptions`, or a no-op logger when disabled          |
+| `LoggingOptions`, `LogLevel`, `LoggerFn`                                                                      | types      | Per-bot logging configuration                                                          |
+| `Class<T>`, `InjectInstances<T>`                                                                              | types      | Abstract constructor type and the instances of an `inject` list                        |
+| `Scope`, `Scopes`, `Hears`, `Use`                                                                             | decorators | Handler decorators every platform shares (platforms re-export them)                    |
+| `Ctx`, `Args`, `createBotParamDecorator`                                                                      | decorators | Handler parameter decorators, and the factory platforms build their own with           |
+| `BOTS_META_KEYS`, `read*`                                                                                     | metadata   | The keys the shared decorators write, and their readers                                |
+| `composeMiddlewares`, `createArgsBuilder`, `resolveBotScopes`, `settleHandlerResult`, `getDecoratedProviders` | functions  | Binder building blocks shared by platform binders                                      |
 
 ### `createBotsModule`
 
@@ -96,6 +100,25 @@ registry.set("main", { client }); // throws: chat: bot "main" already exists
 
 `guardBinding(key)` returns `true` the first time it sees a key and `false` afterwards. Decorator binders use it
 so a handler is never bound to the same bot twice.
+
+### Shared decorators
+
+Platform packages re-export these, so apps import them from the platform package:
+
+| Decorator               | Target          | Effect                                                                         |
+| ----------------------- | --------------- | ------------------------------------------------------------------------------ |
+| `@Scope(name)`          | class           | Binds the class's handlers to one bot only                                     |
+| `@Scopes(names)`        | class           | Binds the class's handlers to the listed bots only                             |
+| `@Hears(text \| regex)` | method          | Handles text messages equal to the string or matching the pattern              |
+| `@Use(...middlewares)`  | class or method | Middlewares run before the handler; class ones first, then method ones         |
+| `@Ctx()`                | parameter       | Injects the handler context (grammY `Context`, Discord interaction or message) |
+| `@Args()`               | parameter       | Injects every raw argument of the event as an array                            |
+
+A handler without parameter decorators is called with the platform's default arguments. A parameter decorator the
+platform does not support fails the bootstrap, naming the handler.
+
+A platform adds its own parameter decorators with `createBotParamDecorator(kind)` and resolves each `kind` in its
+binder through `createArgsBuilder(params, resolvers, where)`.
 
 ### `makeToken`
 

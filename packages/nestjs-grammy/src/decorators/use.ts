@@ -15,12 +15,13 @@
  */
 import type { Context as GrammyContext, MiddlewareFn } from "grammy";
 
-import { META_KEYS } from "./meta-keys";
+import { Use as BotsUse } from "@mdreal/nestjs-bots";
 
 /**
  * `@Use` decorator
  *
- * Registers one or more grammY middlewares.
+ * Registers one or more grammY middlewares. It is the shared `@Use` from `@mdreal/nestjs-bots`,
+ * typed with grammY's `MiddlewareFn`.
  * Can be applied **at class level** (all handlers in the class)
  * or **method level** (only that handler).
  *
@@ -41,16 +42,5 @@ import { META_KEYS } from "./meta-keys";
  * @param middlewares - One or more grammY middlewares.
  * @returns Class or method decorator storing metadata for `TelegramDecoratorsBinder`.
  */
-export const Use =
-  <C extends GrammyContext = GrammyContext>(...middlewares: readonly MiddlewareFn<C>[]) =>
-  (target: object, propertyKey?: string | symbol) => {
-    if (propertyKey !== undefined) {
-      const list =
-        (Reflect.getMetadata(META_KEYS.METHOD_USE, target, propertyKey) as MiddlewareFn<C>[] | undefined) ?? [];
-      Reflect.defineMetadata(META_KEYS.METHOD_USE, [...list, ...middlewares], target, propertyKey);
-    } else {
-      const ctor = target.constructor;
-      const list = (Reflect.getMetadata(META_KEYS.CLASS_USE, ctor) as MiddlewareFn<C>[] | undefined) ?? [];
-      Reflect.defineMetadata(META_KEYS.CLASS_USE, [...list, ...middlewares], ctor);
-    }
-  };
+export const Use = <C extends GrammyContext = GrammyContext>(...middlewares: readonly MiddlewareFn<C>[]) =>
+  BotsUse<MiddlewareFn<C>>(...middlewares);

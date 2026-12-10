@@ -21,6 +21,8 @@ This package provides a clean, modular approach to integrating grammY bots into 
 - **Decorator-based API**
   Write expressive and concise handlers with decorators:
   - `@Command("...", { description, isHidden })`, `@Hears("...")`, `@On("...")`, `@Use()`
+  - Parameter decorators: `@Ctx()` (the grammY `Context`) and `@Args()` (`[ctx, next]`); without them a handler receives `(ctx, next)`
+  - `@Scope`, `@Scopes`, `@Hears`, `@Use`, `@Ctx` and `@Args` are the shared decorators of [`@mdreal/nestjs-bots`](../nestjs-bots/README.md)
   - Shorthands: `@Start()`, `@Help()` — accept the same `CommandOptions`
   - `@Conversation("name")` for conversational flows (requires `@grammyjs/conversations`)
   - Commands are auto-registered via `bot.api.setMyCommands()` at bootstrap

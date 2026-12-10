@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 MDReal
+ * Copyright 2026 MDReal
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,6 +13,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { readScopes } from "../metadata/read-scopes";
 
-export * from "./scope";
-export * from "./scopes";
+/**
+ * Resolves which bots a provider's handlers bind to.
+ *
+ * - A class with `@Scope` / `@Scopes` binds to those bots only.
+ * - Any other class binds to every registered bot.
+ *
+ * @param ctor - The provider class.
+ * @param botNames - Every registered bot name.
+ * @returns The bot names to bind to.
+ */
+export const resolveBotScopes = (ctor: object, botNames: readonly string[]) => {
+  const scopes = readScopes(ctor);
+  return scopes.length > 0 ? scopes : [...botNames];
+};

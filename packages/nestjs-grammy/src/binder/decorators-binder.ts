@@ -14,9 +14,21 @@
  * limitations under the License.
  */
 import type { Bot, Context as GrammyContext, MiddlewareFn, NextFunction } from "grammy";
-import { isObservable, lastValueFrom } from "rxjs";
 
 import type { ConversationFlavor } from "@grammyjs/conversations";
+import {
+  type BotParamResolvers,
+  composeMiddlewares,
+  createArgsBuilder,
+  type DiscoveredProvider,
+  getDecoratedProviders,
+  readClassMiddlewares,
+  readHears,
+  readMethodMiddlewares,
+  readParams,
+  resolveBotScopes,
+  settleHandlerResult
+} from "@mdreal/nestjs-bots";
 import { Injectable, type OnApplicationBootstrap } from "@nestjs/common";
 import { DiscoveryService } from "@nestjs/core";
 
@@ -24,38 +36,17 @@ import { META_KEYS } from "../decorators/meta-keys";
 import { type BotEntry, TelegramBotsRegistry } from "../registry";
 import type { CommandMeta, ConversationMeta, HearsMeta, KeyboardCallbackMeta, OnMeta } from "../types";
 
-type DecoratedProvider = ReturnType<DiscoveryService["getProviders"]>[number];
-type HandlerMethod = (this: object, ctx: GrammyContext, next: NextFunction) => unknown;
+type DecoratedProvider = DiscoveredProvider;
+type HandlerMethod = (this: object, ...args: unknown[]) => unknown;
 type MetadataTarget = object & { readonly name?: string };
 type PendingConversation = { fn: (...args: unknown[]) => unknown; name: string; botName: string };
 type CommandEntry = { command: string; description: string };
 type ConversationBot = Bot<ConversationFlavor<GrammyContext>>;
+type HandlerEvent = { ctx: GrammyContext; next: NextFunction };
 
-/**
- * Compose a stack of grammY middlewares into a single middleware function.
- *
- * Order of execution:
- *   1. Class-level `@Use` middlewares
- *   2. Method-level `@Use` middlewares
- *   3. The handler itself
- */
-const compose = <C extends GrammyContext>(middlewares: readonly MiddlewareFn<C>[], handler: MiddlewareFn<C>) => {
-  const stack = [...middlewares, handler];
-  return async (ctx: C, next: NextFunction) => {
-    let i = -1;
-    const run = async (idx: number) => {
-      if (idx <= i) {
-        throw new Error("next() called multiple times");
-      }
-      i = idx;
-      const fn = stack[idx] ?? next;
-      if (!fn) {
-        return;
-      }
-      await fn(ctx, () => run(idx + 1));
-    };
-    await run(0);
-  };
+const PARAM_RESOLVERS: BotParamResolvers<HandlerEvent> = {
+  ctx: ({ ctx }) => ctx,
+  args: ({ ctx, next }) => [ctx, next]
 };
 
 /**
@@ -98,25 +89,11 @@ export class TelegramDecoratorsBinder implements OnApplicationBootstrap {
   }
 
   private getEligibleProviders() {
-    return this.discovery
-      .getProviders()
-      .filter(wrapper => !!wrapper.instance && !!wrapper.metatype && typeof wrapper.metatype === "function");
+    return getDecoratedProviders(this.discovery);
   }
 
   private createScopeResolver(allNames: string[]) {
-    return (ctor: MetadataTarget) => {
-      let scopes = (Reflect.getMetadata(META_KEYS.SCOPES, ctor) as string[] | undefined) ?? [];
-
-      if (scopes.length === 0 && allNames.length === 1) {
-        scopes = allNames;
-      }
-
-      if (scopes.length === 0) {
-        scopes = allNames;
-      }
-
-      return scopes;
-    };
+    return (ctor: MetadataTarget) => resolveBotScopes(ctor, allNames);
   }
 
   private async bindConversations(providers: DecoratedProvider[], resolveScopes: (ctor: MetadataTarget) => string[]) {
@@ -217,8 +194,7 @@ export class TelegramDecoratorsBinder implements OnApplicationBootstrap {
           continue;
         }
 
-        const methodMiddlewares =
-          (Reflect.getMetadata(META_KEYS.METHOD_USE, instance, methodName) as MiddlewareFn[] | undefined) ?? [];
+        const methodMiddlewares = readMethodMiddlewares<MiddlewareFn>(instance, methodName);
 
         const methodBindings = this.getMethodBindings(methodName, bindings);
 
@@ -231,8 +207,11 @@ export class TelegramDecoratorsBinder implements OnApplicationBootstrap {
           continue;
         }
 
-        const handler = this.createHandler(instance, desc.value);
-        const composed = compose([...bindings.classMiddlewares, ...methodMiddlewares], handler);
+        const handler = this.createHandler(instance, methodName, desc.value, `${ctor.name}.${methodName}`);
+        const composed = composeMiddlewares<GrammyContext>(
+          [...bindings.classMiddlewares, ...methodMiddlewares],
+          handler
+        );
 
         for (const botName of scopes) {
           const entry = this.registry.get(botName) as BotEntry | undefined;
@@ -258,27 +237,27 @@ export class TelegramDecoratorsBinder implements OnApplicationBootstrap {
     return commandsByBot;
   }
 
-  private createHandler(instance: object, method: HandlerMethod): MiddlewareFn {
-    return async (ctx, next) => {
-      const result = method.call(instance, ctx, next);
-      await this.executeHandlerResult(result);
-    };
-  }
+  private createHandler(instance: object, methodName: string, method: HandlerMethod, where: string): MiddlewareFn {
+    const params = readParams(instance, methodName);
 
-  private async executeHandlerResult(result: unknown) {
-    if (isObservable(result)) {
-      await lastValueFrom(result);
-      return;
+    if (params.length === 0) {
+      return async (ctx, next) => {
+        await settleHandlerResult(method.call(instance, ctx, next));
+      };
     }
 
-    await result;
+    const buildArgs = createArgsBuilder(params, PARAM_RESOLVERS, where);
+
+    return async (ctx, next) => {
+      await settleHandlerResult(method.apply(instance, buildArgs({ ctx, next })));
+    };
   }
 
   private getClassBindings(ctor: MetadataTarget) {
     return {
-      classMiddlewares: (Reflect.getMetadata(META_KEYS.CLASS_USE, ctor) as MiddlewareFn[] | undefined) ?? [],
+      classMiddlewares: readClassMiddlewares<MiddlewareFn>(ctor),
       commands: (Reflect.getMetadata(META_KEYS.COMMANDS, ctor) as CommandMeta[] | undefined) ?? [],
-      hears: (Reflect.getMetadata(META_KEYS.HEARS, ctor) as HearsMeta[] | undefined) ?? [],
+      hears: readHears(ctor),
       ons: (Reflect.getMetadata(META_KEYS.ON, ctor) as OnMeta[] | undefined) ?? [],
       keyboardCallbacks:
         (Reflect.getMetadata(META_KEYS.KEYBOARD_CALLBACKS, ctor) as KeyboardCallbackMeta[] | undefined) ?? []

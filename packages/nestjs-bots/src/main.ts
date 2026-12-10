@@ -14,8 +14,14 @@
  * limitations under the License.
  */
 
+// Binder helpers shared by platform modules
+export * from "./binding";
+// Shared handler decorators
+export * from "./decorators";
 // Per-bot logging
 export * from "./logging";
+// Handler metadata keys and readers
+export * from "./metadata";
 // Bots module factory
 export * from "./module";
 // Named bot registry
