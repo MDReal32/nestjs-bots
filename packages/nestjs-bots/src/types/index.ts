@@ -14,7 +14,12 @@
  * limitations under the License.
  */
 
+export type * from "./bot-module-options";
+export type * from "./bots-module-async-options";
+export type * from "./bots-module-definition";
+export type * from "./bots-module-exposure";
 export type * from "./class";
+export type * from "./inject-instances";
 export type * from "./log-level";
 export type * from "./logger-fn";
 export type * from "./logging-options";

@@ -2773,6 +2773,7 @@ __metadata:
   dependencies:
     "@microsoft/api-extractor": "npm:^7.60.1"
     "@nestjs/common": "npm:^12.5.0"
+    "@nestjs/core": "npm:^12.5.0"
     "@swc/core": "npm:^1.16.22"
     "@swc/helpers": "npm:^0.5.24"
     "@types/node": "npm:^24.19.2"
@@ -2782,6 +2783,7 @@ __metadata:
     vite-plugin-dts: "npm:^5.1.2"
   peerDependencies:
     "@nestjs/common": ^10 || ^11 || ^12
+    "@nestjs/core": ^10 || ^11 || ^12
   languageName: unknown
   linkType: soft
 

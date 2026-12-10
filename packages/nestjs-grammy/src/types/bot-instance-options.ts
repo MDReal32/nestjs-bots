@@ -16,7 +16,7 @@
 import type { Api, Context as GrammyContext, MiddlewareFn, PollingOptions } from "grammy";
 
 import type { ConversationFlavor, ConversationOptions } from "@grammyjs/conversations";
-import type { LoggingOptions } from "@mdreal/nestjs-bots";
+import type { BotModuleOptions, LoggingOptions } from "@mdreal/nestjs-bots";
 
 import type { RateLimitOptions } from "./rate-limit-options";
 import type { WebhookOptions } from "./webhook-options";
@@ -28,7 +28,7 @@ import type { WebhookOptions } from "./webhook-options";
  *
  * @typeParam C - The grammY context type.
  */
-export interface BotInstanceOptions<TContext extends GrammyContext = GrammyContext> {
+export interface BotInstanceOptions<TContext extends GrammyContext = GrammyContext> extends BotModuleOptions {
   /**
    * Unique bot name.
    *

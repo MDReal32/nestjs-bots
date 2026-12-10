@@ -16,6 +16,8 @@
 
 // Per-bot logging
 export * from "./logging";
+// Bots module factory
+export * from "./module";
 // Named bot registry
 export * from "./registry";
 // Injection token helpers

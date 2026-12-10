@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 MDReal
+ * Copyright 2026 MDReal
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,8 +13,5 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { Class } from "@mdreal/nestjs-bots";
 
-export type InjectInstances<TInject extends readonly Class[]> = {
-  [K in keyof TInject]: InstanceType<TInject[K]>;
-};
+export * from "./create-bots-module";

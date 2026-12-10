@@ -22,13 +22,52 @@ Peer dependency: `@nestjs/common` 10, 11 or 12.
 
 ## API
 
-| Export                                   | Kind     | Purpose                                                                       |
-| ---------------------------------------- | -------- | ----------------------------------------------------------------------------- |
-| `BotsRegistry<TEntry>`                   | class    | In-memory registry of named bot entries, with duplicate-binding protection    |
-| `makeToken(name)` / `Token`              | function | Branded string used as a NestJS injection token                               |
-| `makeLogger(context, cfg?)`              | function | NestJS `Logger` filtered by `LoggingOptions`, or a no-op logger when disabled |
-| `LoggingOptions`, `LogLevel`, `LoggerFn` | types    | Per-bot logging configuration                                                 |
-| `Class<T>`                               | type     | Abstract constructor type, for typed `inject` lists                           |
+| Export                                       | Kind     | Purpose                                                                                |
+| -------------------------------------------- | -------- | -------------------------------------------------------------------------------------- |
+| `createBotsModule(definition)`               | function | Base module class with `forRoot` / `forRootAsync` and the wiring every platform shares |
+| `BotsModuleDefinition`, `BotsModuleExposure` | types    | What a platform supplies to `createBotsModule`                                         |
+| `BotModuleOptions`, `BotsModuleAsyncOptions` | types    | Options every bot registration has in common, sync and async                           |
+| `BotsRegistry<TEntry>`                       | class    | In-memory registry of named bot entries, with duplicate-binding protection             |
+| `makeToken(name)` / `Token`                  | function | Branded string used as a NestJS injection token                                        |
+| `makeLogger(context, cfg?)`                  | function | NestJS `Logger` filtered by `LoggingOptions`, or a no-op logger when disabled          |
+| `LoggingOptions`, `LogLevel`, `LoggerFn`     | types    | Per-bot logging configuration                                                          |
+| `Class<T>`, `InjectInstances<T>`             | types    | Abstract constructor type and the instances of an `inject` list                        |
+
+### `createBotsModule`
+
+Builds the base module class of a bot platform. `forRoot(options)` and `forRootAsync({ name, useFactory, inject,
+imports })` each register one named bot and do the shared wiring:
+
+- import the platform's registry module and Nest's `DiscoveryModule`
+- provide the bot's options (a value, or the result of `useFactory` merged with `name`)
+- create the bot once with `createEntry` and provide its entry
+- provide every exposed value from the entry and export it, with the options token
+- add the platform's binder, if it has one
+
+The platform supplies the rest and extends the returned class, so registrations belong to the platform module:
+
+```ts
+import { createBotsModule, makeToken } from "@mdreal/nestjs-bots";
+import { Module } from "@nestjs/common";
+
+const ChatBotsModule = createBotsModule<ChatBotOptions, ChatBotEntry, ChatBotsRegistry>({
+  registryModule: ChatRegistryModule, // global module providing ChatBotsRegistry
+  registry: ChatBotsRegistry,
+  binder: ChatDecoratorsBinder, // optional
+  optionsToken: CHAT_OPTIONS,
+  entryToken: name => makeToken(`CHAT_ENTRY:${name}`),
+  exposes: [{ token: CHAT_CLIENT, select: entry => entry.client }],
+  createEntry: (options, registry) => startChatBot(options, registry)
+});
+
+@Module({})
+export class ChatModule extends ChatBotsModule {}
+
+// ChatModule.forRoot({ name: "main", token: "..." }) exports CHAT_OPTIONS("main") and CHAT_CLIENT("main")
+```
+
+A platform whose options are generic, like grammY's context type, can restate the inherited methods with
+`declare static forRoot: <TContext>(options: Options<TContext>) => DynamicModule;`, which adds no code.
 
 ### `BotsRegistry`
 
