@@ -2979,15 +2979,20 @@ __metadata:
     "@grammyjs/runner": "npm:^2.0.3"
     "@mdreal/nestjs-bots": "npm:^0.1.0"
     "@microsoft/api-extractor": "npm:^7.60.1"
+    "@nestjs/common": "npm:^12.5.0"
+    "@nestjs/core": "npm:^12.5.0"
+    "@nestjs/testing": "npm:^12.5.0"
     "@swc/core": "npm:^1.16.22"
     "@swc/helpers": "npm:^0.5.24"
     "@types/node": "npm:^24.19.2"
     grammy: "npm:^1.46.0"
+    reflect-metadata: "npm:^0.2.2"
     rxjs: "npm:^7.8.2"
     typescript: "npm:^6.0.3"
     unplugin-swc: "npm:^2.0.0"
     vite: "npm:^8.3.8"
     vite-plugin-dts: "npm:^5.1.2"
+    vitest: "npm:~5.1.0"
   peerDependencies:
     "@grammyjs/conversations": ^2.0.0
     "@nestjs/common": ^10 || ^11 || ^12

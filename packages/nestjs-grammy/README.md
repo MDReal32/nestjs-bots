@@ -216,13 +216,8 @@ export class TelegramWebhookController {
   constructor(@InjectWebhook("main") private readonly handleUpdate: WebhookHandler) {}
 
   @Post()
-  async receive(@Req() req: IncomingMessage, @Res() res: ServerResponse) {
-    if (req.headers["x-telegram-bot-api-secret-token"] !== process.env.TELEGRAM_WEBHOOK_SECRET) {
-      res.statusCode = 401;
-      res.end();
-      return;
-    }
-    await this.handleUpdate(req, res);
+  receive(@Req() req: IncomingMessage, @Res() res: ServerResponse) {
+    return this.handleUpdate(req, res);
   }
 }
 ```
@@ -239,7 +234,8 @@ const app = await NestFactory.create(AppModule, { bodyParser: false });
 
 - **Raw body:** the handler reads the raw request body, so the app must not parse it first. Pass
   `bodyParser: false` as above.
-- **Secret token:** the handler does not check `secret_token`, so the controller compares the header itself.
+- **Secret token:** with `webhook.secret_token`, the handler answers `401` to requests whose
+  `X-Telegram-Bot-Api-Secret-Token` header doesn't match, so only Telegram can deliver updates.
 - **Polling bots:** `@InjectWebhook(name)` is `undefined` for a bot that polls.
 
 ## Injection
@@ -289,10 +285,15 @@ export class NotificationsService {
 decorated handlers. While polling, updates from the same chat and user are handled one at a time
 (`@grammyjs/runner`'s `sequentialize`).
 
+## Shutdown
+
+`app.close()` stops every bot, and so does a signal once `app.enableShutdownHooks()` is on:
+
+- **Polling bots** stop fetching updates and finish the updates in progress.
+- **Webhook bots** keep their webhook, so Telegram holds new updates until the app starts again.
+
 ## Limitations
 
-- **Shutdown:** bots are not stopped when the application shuts down. A polling bot keeps polling until the process
-  exits.
 - **Rate limiter:** it is per process, so instances behind a load balancer each keep their own counts.
 
 ## Testing

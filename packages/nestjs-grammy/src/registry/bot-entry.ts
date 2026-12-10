@@ -27,6 +27,7 @@ import type { BotInstanceOptions } from "../types";
  * - The corresponding grammY `Api` client
  * - An optional platform-specific webhook callback
  * - The frozen configuration options used to initialize the bot
+ * - A `stop()` the shutdown hook calls
  *
  * This is the unit stored and retrieved in the `TelegramBotsRegistry`.
  *
@@ -49,4 +50,7 @@ export interface BotEntry<TContext extends GrammyContext = GrammyContext, TCallb
 
   /** The resolved, frozen options that initialized this bot. */
   readonly options: Readonly<BotInstanceOptions<TContext>>;
+
+  /** Stops the bot on application shutdown: polling stops, a webhook stays registered. */
+  readonly stop: () => Promise<void>;
 }
