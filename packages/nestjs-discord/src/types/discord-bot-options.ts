@@ -32,7 +32,7 @@ export interface DiscordBotOptions extends BotModuleOptions {
   readonly token: string;
 
   /**
-   * The gateway intents the client subscribes to, e.g. `[GatewayIntentBits.Guilds]`.
+   * The gateway intents the client subscribes to, e.g. `[DiscordModule.IntentBits.Guilds]`.
    *
    * Privileged intents (`GuildMembers`, `GuildPresences`, `MessageContent`) must also be
    * enabled for the application in the Discord developer portal.

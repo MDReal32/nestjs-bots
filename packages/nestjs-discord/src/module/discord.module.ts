@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { GatewayIntentBits } from "discord.js";
+
 import { createBotsModule, makeToken } from "@mdreal/nestjs-bots";
 import { Module } from "@nestjs/common";
 
@@ -47,10 +49,19 @@ const DiscordBotsModule = createBotsModule<DiscordBotOptions, DiscordBotEntry, D
  * @example
  * ```ts
  * @Module({
- *   imports: [DiscordModule.forRoot({ name: "main", token: process.env.DISCORD_TOKEN, intents: [GatewayIntentBits.Guilds] })]
+ *   imports: [
+ *     DiscordModule.forRoot({ name: "main", token: process.env.DISCORD_TOKEN, intents: [DiscordModule.IntentBits.Guilds] })
+ *   ]
  * })
  * export class AppModule {}
  * ```
  */
 @Module({})
-export class DiscordModule extends DiscordBotsModule {}
+export class DiscordModule extends DiscordBotsModule {
+  /**
+   * discord.js's `GatewayIntentBits`, so `intents` can be written without importing discord.js.
+   *
+   * It is the same enum object, e.g. `DiscordModule.IntentBits.Guilds === GatewayIntentBits.Guilds`.
+   */
+  static readonly IntentBits = GatewayIntentBits;
+}

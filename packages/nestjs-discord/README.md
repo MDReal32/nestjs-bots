@@ -23,8 +23,6 @@ Peer dependencies: `@nestjs/common` and `@nestjs/core` 10, 11 or 12, `discord.js
 ## Quick start
 
 ```ts
-import { GatewayIntentBits } from "discord.js";
-
 import { Module } from "@nestjs/common";
 
 import { DiscordModule } from "@mdreal/nestjs-discord";
@@ -34,7 +32,7 @@ import { DiscordModule } from "@mdreal/nestjs-discord";
     DiscordModule.forRoot({
       name: "main",
       token: process.env.DISCORD_TOKEN!,
-      intents: [GatewayIntentBits.Guilds],
+      intents: [DiscordModule.IntentBits.Guilds],
       logging: true
     })
   ]
@@ -74,7 +72,7 @@ DiscordModule.forRootAsync({
   inject: [ConfigService],
   useFactory: (config: ConfigService) => ({
     token: config.getOrThrow("DISCORD_TOKEN"),
-    intents: [GatewayIntentBits.Guilds]
+    intents: [DiscordModule.IntentBits.Guilds]
   })
 });
 ```
@@ -86,8 +84,8 @@ Register each bot with its own `name`, then inject by name:
 ```ts
 @Module({
   imports: [
-    DiscordModule.forRoot({ name: "alerts", token: alertsToken, intents: [GatewayIntentBits.Guilds] }),
-    DiscordModule.forRoot({ name: "community", token: communityToken, intents: [GatewayIntentBits.Guilds] })
+    DiscordModule.forRoot({ name: "alerts", token: alertsToken, intents: [DiscordModule.IntentBits.Guilds] }),
+    DiscordModule.forRoot({ name: "community", token: communityToken, intents: [DiscordModule.IntentBits.Guilds] })
   ]
 })
 export class AppModule {}
@@ -100,15 +98,15 @@ constructor(
 
 ## Options
 
-| Option          | Type                                              | Description                                                            |
-| --------------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
-| `name`          | `string`                                          | Unique bot name, used by `@InjectClient(name)` and the tokens          |
-| `token`         | `string`                                          | Discord bot token                                                      |
-| `intents`       | `ClientOptions["intents"]`                        | Gateway intents, e.g. `[GatewayIntentBits.Guilds]`                     |
-| `clientOptions` | `Omit<ClientOptions, "intents">`                  | Any other discord.js client options (partials, presence, REST, ...)    |
-| `logging`       | `boolean \| LoggingOptions`                       | Per-bot logging with the `DiscordBot:<name>` context; off when omitted |
-| `onReady`       | `(client: Client<true>) => void \| Promise<void>` | Runs once the client is ready, before bootstrap finishes               |
-| `onError`       | `(error: Error) => void`                          | Called when the client emits `error`                                   |
+| Option          | Type                                              | Description                                                                                                                |
+| --------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `name`          | `string`                                          | Unique bot name, used by `@InjectClient(name)` and the tokens                                                              |
+| `token`         | `string`                                          | Discord bot token                                                                                                          |
+| `intents`       | `ClientOptions["intents"]`                        | Gateway intents, e.g. `[DiscordModule.IntentBits.Guilds]` (`DiscordModule.IntentBits` is discord.js's `GatewayIntentBits`) |
+| `clientOptions` | `Omit<ClientOptions, "intents">`                  | Any other discord.js client options (partials, presence, REST, ...)                                                        |
+| `logging`       | `boolean \| LoggingOptions`                       | Per-bot logging with the `DiscordBot:<name>` context; off when omitted                                                     |
+| `onReady`       | `(client: Client<true>) => void \| Promise<void>` | Runs once the client is ready, before bootstrap finishes                                                                   |
+| `onError`       | `(error: Error) => void`                          | Called when the client emits `error`                                                                                       |
 
 Privileged intents (`GuildMembers`, `GuildPresences`, `MessageContent`) must also be enabled for the application
 in the Discord developer portal.

@@ -28,7 +28,7 @@ import type { DiscordBotOptions } from "./discord-bot-options";
  *   inject: [ConfigService],
  *   useFactory: (config: ConfigService) => ({
  *     token: config.getOrThrow("DISCORD_TOKEN"),
- *     intents: [GatewayIntentBits.Guilds]
+ *     intents: [DiscordModule.IntentBits.Guilds]
  *   })
  * })
  * ```
