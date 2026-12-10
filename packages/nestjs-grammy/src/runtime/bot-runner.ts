@@ -17,7 +17,7 @@ import { Bot, type Context as GrammyContext, webhookCallback } from "grammy";
 
 import { run, sequentialize } from "@grammyjs/runner";
 
-import { makeLogger } from "../logging/logger";
+import { makeTelegramLogger } from "../logging/make-telegram-logger";
 import { makeRateLimit } from "../rate-limit/make-rate-limit";
 import type { BotEntry, HttpWebhookCallback, TelegramBotsRegistry } from "../registry";
 import type { BotInstanceOptions } from "../types";
@@ -42,7 +42,7 @@ import type { RunnerMode } from "./runner-mode";
 export class TelegramBotRunner<C extends GrammyContext = GrammyContext> {
   private readonly opts: BotInstanceOptions<C>;
   private readonly registry: TelegramBotsRegistry<C>;
-  private readonly logger = makeLogger(TelegramBotRunner.name);
+  private readonly logger = makeTelegramLogger(TelegramBotRunner.name);
 
   private bot!: Bot<C>;
   private mode!: RunnerMode;
@@ -69,7 +69,7 @@ export class TelegramBotRunner<C extends GrammyContext = GrammyContext> {
 
     this.opts = opts;
     this.registry = registry;
-    this.logger = makeLogger(opts.name, opts.logging);
+    this.logger = makeTelegramLogger(opts.name, opts.logging);
   }
 
   /**

@@ -15,10 +15,10 @@
  */
 import type { Context as GrammyContext } from "grammy";
 
+import type { Class } from "@mdreal/nestjs-bots";
 import type { Type } from "@nestjs/common";
 
 import type { BotInstanceOptions } from "./bot-instance-options";
-import type { Class } from "./class";
 import type { InjectInstances } from "./inject-instances";
 
 /**

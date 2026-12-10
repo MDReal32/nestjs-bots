@@ -2767,6 +2767,24 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@mdreal/nestjs-bots@npm:^0.1.0, @mdreal/nestjs-bots@workspace:packages/nestjs-bots":
+  version: 0.0.0-use.local
+  resolution: "@mdreal/nestjs-bots@workspace:packages/nestjs-bots"
+  dependencies:
+    "@microsoft/api-extractor": "npm:^7.60.1"
+    "@nestjs/common": "npm:^12.5.0"
+    "@swc/core": "npm:^1.16.22"
+    "@swc/helpers": "npm:^0.5.24"
+    "@types/node": "npm:^24.19.2"
+    typescript: "npm:^6.0.3"
+    unplugin-swc: "npm:^2.0.0"
+    vite: "npm:^8.3.8"
+    vite-plugin-dts: "npm:^5.1.2"
+  peerDependencies:
+    "@nestjs/common": ^10 || ^11 || ^12
+  languageName: unknown
+  linkType: soft
+
 "@mdreal/nestjs-grammy-testing@workspace:^, @mdreal/nestjs-grammy-testing@workspace:packages/nestjs-grammy-testing":
   version: 0.0.0-use.local
   resolution: "@mdreal/nestjs-grammy-testing@workspace:packages/nestjs-grammy-testing"
@@ -2809,6 +2827,7 @@ __metadata:
   dependencies:
     "@grammyjs/conversations": "npm:^2.1.1"
     "@grammyjs/runner": "npm:^2.0.3"
+    "@mdreal/nestjs-bots": "npm:^0.1.0"
     "@microsoft/api-extractor": "npm:^7.60.1"
     "@swc/core": "npm:^1.16.22"
     "@swc/helpers": "npm:^0.5.24"

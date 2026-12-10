@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 MDReal
+ * Copyright 2026 MDReal
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,8 +14,5 @@
  * limitations under the License.
  */
 
-/**
- * A branded string type used as a NestJS injection token
- * within the `TelegramModule`.
- */
-export type Token = string & { readonly __brand: "TelegramModuleToken" };
+export * from "./make-token";
+export type * from "./token-type";

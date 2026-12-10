@@ -16,8 +16,8 @@
 import type { Api, Context as GrammyContext, MiddlewareFn, PollingOptions } from "grammy";
 
 import type { ConversationFlavor, ConversationOptions } from "@grammyjs/conversations";
+import type { LoggingOptions } from "@mdreal/nestjs-bots";
 
-import type { LoggingOptions } from "./logging-options";
 import type { RateLimitOptions } from "./rate-limit-options";
 import type { WebhookOptions } from "./webhook-options";
 

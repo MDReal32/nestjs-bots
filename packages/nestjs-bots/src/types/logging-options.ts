@@ -20,7 +20,7 @@ import type { LoggerFn } from "./logger-fn";
  * Options for configuring per-bot logging.
  *
  * Allows fine-grained control over what gets logged and how.
- * Used in `BotInstanceOptions.logging`.
+ * Platform modules accept it in their per-bot options (for example `BotInstanceOptions.logging`).
  */
 export interface LoggingOptions {
   /**

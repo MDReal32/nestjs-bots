@@ -22,10 +22,9 @@ import type { LoggingOptions, LogLevel } from "../types";
  *
  * Creates a per-bot NestJS `Logger` with optional logging configuration.
  *
- * - By default, logging is enabled at `"info"` level.
- * - If `cfg` is `false` (or `{ enabled: false }`), returns a no-op logger.
- * - If `cfg` is `true`, uses the default `"info"` level.
- * - If `cfg` is an object, you can control `enabled` and `level`.
+ * - If `cfg` is omitted, `false` or `{ enabled: false }`, returns a no-op logger.
+ * - If `cfg` is `true`, logs at the default `"info"` level.
+ * - If `cfg` is an object, `enabled` defaults to `true` and `level` to `"info"`.
  *
  * Supported levels:
  * - `"error"` → errors only
@@ -34,17 +33,16 @@ import type { LoggingOptions, LogLevel } from "../types";
  *
  * @example
  * ```ts
- * const logger = makeLogger("mybot", { enabled: true, level: "warn" });
- * logger.info("Hello"); // skipped
+ * const logger = makeLogger("TelegramBot:mybot", { level: "warn" });
+ * logger.log("Hello"); // skipped
  * logger.warn("Be careful"); // logged
  * ```
  *
- * @param name - Bot instance name (used as logger context).
+ * @param context - Logger context, e.g. `TelegramBot:mybot`. Each platform adapter chooses its own prefix.
  * @param cfg - Boolean or `LoggingOptions` to control logging behavior.
  * @returns A configured `Logger` instance.
  */
-export const makeLogger = (name: string, cfg?: boolean | LoggingOptions): Logger => {
-  const context = `TelegramBot:${name}`;
+export const makeLogger = (context: string, cfg?: boolean | LoggingOptions): Logger => {
   const base = new Logger(context);
 
   const enabled = cfg === true || (typeof cfg === "object" && (cfg.enabled ?? true));
