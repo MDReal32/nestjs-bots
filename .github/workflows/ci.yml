@@ -120,8 +120,7 @@ jobs:
         run: git push --follow-tags origin master
 
       # Publishes every package whose version is not on npm yet, so a failed publish is fixed by re-running.
-      # npm authenticates with OIDC trusted publishing. A package's first publish needs the NPM_TOKEN secret,
-      # since a trusted publisher can only be configured for a package that exists.
+      # npm authenticates with OIDC trusted publishing: every package trusts this repository's ci.yml.
       - name: Publish to npm
         run: |
           args=()
@@ -130,4 +129,3 @@ jobs:
           yarn nx release publish "${args[@]}"
         env:
           NPM_CONFIG_PROVENANCE: "true"
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
