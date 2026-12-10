@@ -13,6 +13,8 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, readdirSync, readFileSync } from "node:fs";
 
 const PREID = "next";
+// The next line only covers the grammY packages; the other packages release from master alone.
+const NEXT_PACKAGES = new Set((process.env.NEXT_PROJECTS ?? "").split(",").filter(Boolean));
 const dryRun = process.argv.includes("--dry-run");
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
@@ -35,9 +37,10 @@ const compare = (a, b) =>
   a.major - b.major || a.minor - b.minor || a.patch - b.patch || (a.pre ?? Infinity) - (b.pre ?? Infinity);
 const max = versions => versions.reduce((top, v) => (top && compare(top, v) >= 0 ? top : v), undefined);
 
-const packages = readdirSync("packages")
-  .map(dir => ({ dir, ...JSON.parse(readFileSync(`packages/${dir}/package.json`, "utf8")) }))
-  .filter(pkg => !pkg.private);
+const packages = readdirSync("packages", { withFileTypes: true })
+  .filter(entry => entry.isDirectory())
+  .map(({ name: dir }) => ({ dir, ...JSON.parse(readFileSync(`packages/${dir}/package.json`, "utf8")) }))
+  .filter(pkg => !pkg.private && (NEXT_PACKAGES.size === 0 || NEXT_PACKAGES.has(pkg.name)));
 
 const registry = "https://registry.npmjs.org";
 const fetchJson = async url => {

@@ -8,6 +8,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  # Only the grammY packages have a next line; the other packages release from master alone.
+  NEXT_PROJECTS: "@mdreal/nestjs-grammy,@mdreal/nestjs-grammy-testing"
+
 jobs:
   checks:
     runs-on: ubuntu-latest
@@ -100,14 +104,14 @@ jobs:
       - name: Version prerelease (version, changelog, tag)
         id: version
         if: steps.changes.outputs.release == 'true'
-        run: yarn nx release "$VERSION" --skip-publish
+        run: yarn nx release "$VERSION" --projects="$NEXT_PROJECTS" --skip-publish
         env:
           VERSION: ${{ steps.resolve.outputs.version }}
 
       - name: Publish to the next dist-tag
         id: publish
         if: steps.changes.outputs.release == 'true'
-        run: yarn nx release publish --tag next
+        run: yarn nx release publish --projects="$NEXT_PROJECTS" --tag next
         env:
           NPM_CONFIG_PROVENANCE: "true"
 
