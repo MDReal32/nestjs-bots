@@ -15,17 +15,12 @@
  */
 import "reflect-metadata";
 
-// Core module
-export * from "./module";
-
 // Handler decorators
 export * from "./decorators";
-
-// Injection decorators
-export * from "./tokens";
-
-// Injection tokens
-export * from "./tokens";
-
+// Core module
+export * from "./module";
 // Public types
+export type { HttpWebhookCallback, WebhookRequest } from "./registry";
+// Injection decorators and tokens
+export * from "./tokens";
 export type * from "./types";

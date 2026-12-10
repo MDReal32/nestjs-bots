@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
+export { Args, Ctx, Hears, Scope, Scopes } from "@mdreal/nestjs-bots";
+
 export * from "./basics";
 export * from "./command";
 export * from "./conversation";
-export * from "./hears";
 export * from "./keyboard-callback";
 export * from "./on";
-export * from "./scope";
 export * from "./use";

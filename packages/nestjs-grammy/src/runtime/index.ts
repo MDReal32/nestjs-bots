@@ -15,5 +15,8 @@
  */
 
 export * from "./bot-runner";
+export * from "./node-http-webhook-adapter";
+export * from "./read-webhook-update";
 export * from "./resolve-mode";
 export type * from "./runner-mode";
+export * from "./telegram-shutdown-hook";

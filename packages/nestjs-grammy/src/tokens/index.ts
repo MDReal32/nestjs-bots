@@ -14,6 +14,9 @@
  * limitations under the License.
  */
 
+export type { Token } from "@mdreal/nestjs-bots";
+export { makeToken } from "@mdreal/nestjs-bots";
+
 export * from "./bot-tokens/tg-api";
 export * from "./bot-tokens/tg-bot";
 export * from "./bot-tokens/tg-options";
@@ -22,5 +25,3 @@ export * from "./inject-helpers/inject-api";
 export * from "./inject-helpers/inject-bot";
 export * from "./inject-helpers/inject-options";
 export * from "./inject-helpers/inject-webhook";
-export * from "./make-token";
-export type * from "./token-type";

@@ -1,3 +1,14 @@
+# Repository
+
+Follow [`RULES.md`](RULES.md): it governs implementation structure, code style and module boundaries. [`README.md`](README.md) describes project behavior and usage.
+
+- Preserve public APIs and documented behavior unless the task explicitly asks for a breaking change.
+- Never commit secrets, bot tokens, chat IDs, private keys or local credentials. Keep environment-specific values in environment variables or ignored local files.
+- Keep platform (Telegram, Discord), configuration and external API boundaries explicit.
+- Prefer explicit generics on collection transforms when they clarify the output shape, e.g. `items.flatMap<ResultType>(...)`.
+- Do not weaken types with `any` unless there is no practical local alternative.
+- After a code change, run the narrowest relevant test, lint or typecheck. If it cannot run, say why and give the exact command to run later.
+
 <!-- nx configuration start-->
 <!-- Leave the start & end comments to automatically receive updates. -->
 

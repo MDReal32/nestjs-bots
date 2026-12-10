@@ -14,16 +14,13 @@
  * limitations under the License.
  */
 
+export type { HearsMeta, InjectInstances, LoggerFn, LoggingOptions, LogLevel } from "@mdreal/nestjs-bots";
+
 export type * from "./bot-instance-options";
 export type * from "./command-meta";
 export type * from "./command-options";
 export type * from "./conversation-meta";
-export type * from "./hears-meta";
-export type * from "./inject-instances";
 export type * from "./keyboard-callback-meta";
-export type * from "./logger-fn";
-export type * from "./logging-options";
-export type * from "./log-level";
 export type * from "./on-meta";
 export type * from "./rate-limit-options";
 export type * from "./telegram-middleware";

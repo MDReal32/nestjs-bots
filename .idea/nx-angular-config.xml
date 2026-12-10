@@ -3,6 +3,7 @@
   <component name="NxAngularConfigService" workspaceLocation="file://$PROJECT_DIR$/nx.json">
     <projects>
       <project name="@mdreal/nestjs-grammy-testing" file="file://$PROJECT_DIR$/packages/nestjs-grammy-testing/project.json" />
+      <project name="simple-usage" file="file://$PROJECT_DIR$/samples/simple-usage/project.json" />
     </projects>
   </component>
 </project>

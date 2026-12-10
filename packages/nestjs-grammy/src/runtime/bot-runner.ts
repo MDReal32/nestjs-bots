@@ -15,12 +15,13 @@
  */
 import { Bot, type Context as GrammyContext, webhookCallback } from "grammy";
 
-import { run, sequentialize } from "@grammyjs/runner";
+import { type RunnerHandle, run, sequentialize } from "@grammyjs/runner";
 
-import { makeLogger } from "../logging/logger";
+import { makeTelegramLogger } from "../logging/make-telegram-logger";
 import { makeRateLimit } from "../rate-limit/make-rate-limit";
 import type { BotEntry, HttpWebhookCallback, TelegramBotsRegistry } from "../registry";
 import type { BotInstanceOptions } from "../types";
+import { nodeHttpWebhookAdapter } from "./node-http-webhook-adapter";
 import { resolveMode } from "./resolve-mode";
 import type { RunnerMode } from "./runner-mode";
 
@@ -32,7 +33,7 @@ import type { RunnerMode } from "./runner-mode";
  * - Handles error boundaries
  * - Starts either **polling** or **webhook** mode
  * - Registers the bot in the `TelegramBotsRegistry`
- * - Provides a `stop()` method for graceful shutdown
+ * - Stops polling on application shutdown through the entry's `stop()`
  *
  * This class is created internally by the `TelegramModule` during
  * `forRoot` or `forRootAsync`.
@@ -42,11 +43,12 @@ import type { RunnerMode } from "./runner-mode";
 export class TelegramBotRunner<C extends GrammyContext = GrammyContext> {
   private readonly opts: BotInstanceOptions<C>;
   private readonly registry: TelegramBotsRegistry<C>;
-  private readonly logger = makeLogger(TelegramBotRunner.name);
+  private readonly logger = makeTelegramLogger(TelegramBotRunner.name);
 
   private bot!: Bot<C>;
   private mode!: RunnerMode;
   private callback?: HttpWebhookCallback;
+  private polling?: RunnerHandle;
 
   /**
    * Create a new bot runner.
@@ -69,7 +71,7 @@ export class TelegramBotRunner<C extends GrammyContext = GrammyContext> {
 
     this.opts = opts;
     this.registry = registry;
-    this.logger = makeLogger(opts.name, opts.logging);
+    this.logger = makeTelegramLogger(opts.name, opts.logging);
   }
 
   /**
@@ -93,7 +95,8 @@ export class TelegramBotRunner<C extends GrammyContext = GrammyContext> {
       bot: this.bot,
       api: this.bot.api,
       callback: this.callback,
-      options: Object.freeze({ ...this.opts })
+      options: Object.freeze({ ...this.opts }),
+      stop: () => this.stop()
     });
 
     this.registry.set(this.opts.name, entry);
@@ -101,17 +104,19 @@ export class TelegramBotRunner<C extends GrammyContext = GrammyContext> {
   }
 
   /**
-   * Stop the bot gracefully.
-   *
-   * @param onStopped - Optional callback invoked after stop completes.
+   * Stop the bot: a polling bot stops fetching updates and waits for the updates in progress.
+   * A webhook bot keeps its webhook, so Telegram holds new updates until the next start.
    */
-  async stop(onStopped?: (info: { readonly name: string }) => void) {
+  async stop() {
+    if (!this.polling?.isRunning()) {
+      return;
+    }
     try {
-      await this.bot.stop();
-      onStopped?.({ name: this.opts.name });
-      this.logger.log("Stopped");
-    } catch {
-      this.logger.warn?.("Stop encountered an error (ignored)");
+      await this.polling.stop();
+      this.logger.log("Polling stopped");
+    } catch (error) {
+      const stopError = error instanceof Error ? error : undefined;
+      this.logger.error(`Stopping polling failed: ${stopError?.message ?? String(error)}`, stopError?.stack);
     }
   }
 
@@ -156,18 +161,22 @@ export class TelegramBotRunner<C extends GrammyContext = GrammyContext> {
       })
     );
 
-    run(this.bot);
+    this.polling = run(this.bot);
     this.opts.onStart?.({ name: this.opts.name, mode: "polling" });
     this.logger.log("Polling started");
   }
 
-  /** Prepare the bot in webhook mode (setWebhook + callback). */
+  /**
+   * Prepare the bot in webhook mode (setWebhook + callback).
+   * With `webhook.secret_token`, the callback answers `401` to requests without that
+   * `X-Telegram-Bot-Api-Secret-Token` header.
+   */
   private async prepareWebhook() {
-    this.callback = webhookCallback(this.bot, "http");
+    const webhook = this.opts.webhook;
+    this.callback = webhookCallback(this.bot, nodeHttpWebhookAdapter, { secretToken: webhook?.secret_token });
 
-    const url = this.opts.webhook?.url;
-    if (url) {
-      const { url: _url, ...rest } = this.opts.webhook!;
+    if (webhook?.url) {
+      const { url, ...rest } = webhook;
       await this.bot.api.setWebhook(url, rest);
     }
 

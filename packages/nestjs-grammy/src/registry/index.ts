@@ -17,3 +17,4 @@
 export type * from "./bot-entry";
 export * from "./bot-registry";
 export type * from "./http-webhook-callback";
+export type * from "./webhook-request";

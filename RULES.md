@@ -8,7 +8,7 @@ It applies to all source files unless a narrower local rule explicitly overrides
 
 `RULES.md` governs implementation structure, coding discipline, module boundaries, and agent behavior.
 
-`RTK.md` and `.planning/**` govern operational workflow for agents.
+`CLAUDE.md` governs operational workflow for agents.
 
 When implementation reality and instructions disagree:
 

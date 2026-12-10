@@ -9,17 +9,15 @@
     "typecheck": {
       "dependsOn": ["^build", "build"],
       "cache": true
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "cache": true
     }
   },
   "defaultBase": "master",
   "analytics": false,
   "plugins": [
-    {
-      "plugin": "@nx/eslint/plugin",
-      "options": {
-        "targetName": "eslint:lint"
-      }
-    },
     {
       "plugin": "@nx/js/typescript",
       "options": {
@@ -55,10 +53,12 @@
       "pattern": "{projectName}@{version}"
     },
     "version": {
-      "conventionalCommits": true
+      "conventionalCommits": true,
+      "fallbackCurrentVersionResolver": "disk"
     },
     "changelog": {
-      "projectChangelogs": true
+      "projectChangelogs": true,
+      "automaticFromRef": true
     },
     "git": {
       "commit": true,
