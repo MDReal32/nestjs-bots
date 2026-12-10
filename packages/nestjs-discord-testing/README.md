@@ -1,31 +1,57 @@
-# @mdreal/nestjs-discord-testing
+<h1 align="center">@mdreal/nestjs-discord-testing</h1>
 
-[![npm version](https://img.shields.io/npm/v/@mdreal/nestjs-discord-testing)](https://www.npmjs.com/package/@mdreal/nestjs-discord-testing)
-[![Downloads](https://img.shields.io/npm/dw/@mdreal/nestjs-discord-testing)](https://www.npmjs.com/package/@mdreal/nestjs-discord-testing)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](./LICENSE)
+<p align="center">
+  <b>Test your NestJS Discord bots without Discord.</b><br>
+  Simulate slash commands, buttons, modals, messages and events against the real handlers of<br>
+  <code>@mdreal/nestjs-discord</code>, on an in-memory Discord API, and assert on what the bot sent.
+</p>
 
-> Test the Discord bots of [`@mdreal/nestjs-discord`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord)
-> without Discord: simulate slash commands, components, messages and events, and assert on what the bot sent.
+<p align="center">
+  <a href="https://www.npmjs.com/package/@mdreal/nestjs-discord-testing"><img alt="npm version" src="https://img.shields.io/npm/v/@mdreal/nestjs-discord-testing?color=cb3837&label=npm"></a>
+  <a href="https://github.com/MDReal32/nestjs-bots/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MDReal32/nestjs-bots/actions/workflows/ci.yml/badge.svg?branch=master"></a>
+  <a href="https://www.npmjs.com/package/@mdreal/nestjs-discord-testing"><img alt="Downloads" src="https://img.shields.io/npm/dw/@mdreal/nestjs-discord-testing?color=555"></a>
+  <img alt="Vitest, Jest, Bun" src="https://img.shields.io/badge/runners-Vitest%20%7C%20Jest%20%7C%20Bun%20%7C%20expect-6e9f18">
+  <img alt="discord.js 14.22+" src="https://img.shields.io/badge/discord.js-14.22%2B-5865f2">
+  <img alt="Node.js" src="https://img.shields.io/node/v/@mdreal/nestjs-discord-testing?color=5fa04e">
+  <a href="./LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-2ea44f"></a>
+</p>
 
-Each test bot has a ready discord.js client that never connects to the gateway. Its REST calls go to an in-memory
-Discord API, which records them.
+<p align="center">
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="#test-the-real-appmodule"><b>Real AppModule</b></a> ·
+  <a href="#simulating"><b>Simulating</b></a> ·
+  <a href="#matchers"><b>Matchers</b></a> ·
+  <a href="#the-in-memory-rest-api"><b>REST API</b></a> ·
+  <a href="#troubleshooting"><b>Troubleshooting</b></a> ·
+  <a href="https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord"><b>nestjs-discord</b></a>
+</p>
 
-Test bots use the same tokens, registry and decorator binder as `DiscordModule`. Handlers, middlewares,
-`@InjectClient(name)` and command registration therefore run exactly as in production, and no token or network is
-needed.
-
+> [!NOTE]
 > **Status:** `0.x`. The API can change between minor versions.
 
-## Installation
+## Features
+
+|                              |                                                                                                                                           |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Production wiring**        | Test bots use the same tokens, registry and decorator binder as `DiscordModule`: handlers, middlewares and injection run as they do live. |
+| **No gateway, no token**     | Each test bot has a ready discord.js client that never connects; its REST calls go to an in-memory Discord API.                           |
+| **Every interaction**        | Slash commands with typed options, autocomplete, context menus, buttons, select menus, modals, messages and any event.                    |
+| **Command registration too** | The commands your bot registers are recorded, so `toHaveRegisteredCommands` checks them.                                                  |
+| **Waits for you**            | Every simulation resolves once all the handlers it triggered have finished.                                                               |
+| **14 matchers**              | `toHaveReplied`, `toHaveRepliedEphemerally`, `toHaveShownModal`, `toHaveSentEmbed`, `toHaveFailed` and more.                              |
+
+## Quick start
+
+### 1. Install
 
 ```bash
 npm install --save-dev @mdreal/nestjs-discord-testing @nestjs/testing
 ```
 
-- **Peer dependencies:** `@mdreal/nestjs-discord`, `discord.js` 14.22 or later, and `@nestjs/testing` 10, 11 or 12.
-- **For the matchers:** Vitest, or the standalone `expect` package.
+It needs `@mdreal/nestjs-discord`, `discord.js` 14.22 or later, `@nestjs/testing` 10, 11 or 12, and Vitest or the
+standalone `expect` package for the matchers.
 
-## Register the matchers
+### 2. Register the matchers
 
 Import your runner's entry once, from its setup file. It registers the matchers and adds their types to that
 runner's `expect`.
@@ -37,10 +63,7 @@ runner's `expect`.
 | Bun           | `import "@mdreal/nestjs-discord-testing/bun";`    | `preload` in `bunfig.toml`               |
 | Other runners | `import "@mdreal/nestjs-discord-testing/expect";` | a setup file; needs the `expect` package |
 
-**Jest with NestJS 12:** NestJS 12 ships only as ESM, and Jest's CommonJS loader can load ESM only on Node 24.9 or
-later. On Node 24.9+, run Jest with `NODE_OPTIONS=--experimental-vm-modules`. On Node 22, use Vitest.
-
-## Mode 1: test handlers in isolation
+### 3. Write a test
 
 `DiscordTestingModule.forRoot()` registers test bots and the modules you import, nothing else.
 
@@ -79,13 +102,19 @@ it("replies to /ping", async () => {
 });
 ```
 
+<details>
+<summary><b><code>DiscordTestingModule.forRoot()</code> options</b></summary>
+
+- **`imports`:** the modules with the handlers under test.
 - **Without `bots`:** one bot named `"default"` is registered.
 - **With `bots`:** each entry is `{ name, botUser?, applicationId?, ...DiscordBotOptions }`. Every field except
   `name` is optional.
 - **Testers:** each bot's tester is provided as `DISCORD_TESTER(name)`, and the first bot's also as
   `DiscordBotTester`.
 
-## Mode 2: test the real `AppModule`
+</details>
+
+## Test the real `AppModule`
 
 `overrideDiscordBots` turns the bots your `AppModule` registers with `DiscordModule` into test bots. They keep
 their options and handlers, but never connect to Discord. Apply your own provider overrides to the same builder.
@@ -133,6 +162,16 @@ await tester.message("!ping", { guildId: null });
 
 ## Matchers
 
+```ts
+await tester.button("order:confirm:42");
+
+expect(tester).toHaveUpdatedMessage(/confirmed/);
+expect(tester).not.toHaveFailed();
+```
+
+<details>
+<summary><b>All matchers</b></summary>
+
 | Matcher                                     | Passes when the bot...                                    |
 | ------------------------------------------- | --------------------------------------------------------- |
 | `toHaveReplied(content?)`                   | replied to an interaction, or to a message with `reply()` |
@@ -151,6 +190,8 @@ await tester.message("!ping", { guildId: null });
 | `toHaveFailed(message?)`                    | had a handler throw                                       |
 
 `content` and `message` are a string (exact) or a `RegExp`.
+
+</details>
 
 ## Inspecting
 
@@ -187,6 +228,56 @@ tester.rest.respond(call =>
 - **discord.js versions:** test clients feed events through discord.js's internal managers. A discord.js release
   that changes them can break the testing package before it breaks your bot.
 
+## Troubleshooting
+
+<details>
+<summary><b>Jest fails with <i>Must use import to load ES Module</i></b></summary>
+
+NestJS 12 ships only as ESM, and Jest's CommonJS loader can load ESM only on Node 24.9 or later. On Node 24.9+, run
+Jest with `NODE_OPTIONS=--experimental-vm-modules`. On Node 22, use Vitest.
+
+</details>
+
+<details>
+<summary><b>A handler gets <code>404</code> from the REST API</b></summary>
+
+The in-memory API answers only the routes listed in [The in-memory REST API](#the-in-memory-rest-api). Add a
+responder with `tester.rest.respond()` for any other route the handler calls, such as fetching a user or a guild.
+
+</details>
+
+<details>
+<summary><b><code>slashCommand()</code> throws for an option</b></summary>
+
+The option isn't declared by the command as it was registered. Check its name, and the subcommand path, e.g.
+`"admin users ban"`.
+
+</details>
+
+<details>
+<summary><b>An expectation fails right after <code>tester.client.emit()</code></b></summary>
+
+Emitting on the client doesn't wait for the handlers. Use `tester.emit()`, which does, or `await tester.settle()`
+after emitting yourself.
+
+</details>
+
+## Packages
+
+| Package                                                                                                               | For                                    |
+| --------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| [`@mdreal/nestjs-grammy`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-grammy)                 | Telegram bots                          |
+| [`@mdreal/nestjs-grammy-testing`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-grammy-testing) | Testing Telegram bots                  |
+| [`@mdreal/nestjs-discord`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord)               | Discord bots                           |
+| **`@mdreal/nestjs-discord-testing`**                                                                                  | Testing Discord bots (this package)    |
+| [`@mdreal/nestjs-bots`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-bots)                     | The shared core, for adding a platform |
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome in the
+[monorepo](https://github.com/MDReal32/nestjs-bots): open an
+[issue](https://github.com/MDReal32/nestjs-bots/issues/new) first to discuss a larger change.
+
 ## License
 
-Licensed under the [Apache License 2.0](./LICENSE).
+[Apache License 2.0](./LICENSE). Copyright © 2026 [MDReal](https://github.com/MDReal32).

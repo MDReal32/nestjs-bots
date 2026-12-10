@@ -1,27 +1,60 @@
-# @mdreal/nestjs-grammy
+<h1 align="center">@mdreal/nestjs-grammy</h1>
 
-[![npm version](https://img.shields.io/npm/v/@mdreal/nestjs-grammy)](https://www.npmjs.com/package/@mdreal/nestjs-grammy)
-[![Downloads](https://img.shields.io/npm/dw/@mdreal/nestjs-grammy)](https://www.npmjs.com/package/@mdreal/nestjs-grammy)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](./LICENSE)
+<p align="center">
+  <b>Telegram bots for NestJS, built on grammY.</b><br>
+  Register each bot as a module and write its commands, messages and button presses as decorated<br>
+  methods of your providers, with dependency injection, scoping and a testing toolkit.
+</p>
 
-> Telegram bots for NestJS, built on [grammY](https://grammy.dev): register each bot as a module and write its
-> handlers as decorated methods of your providers.
+<p align="center">
+  <a href="https://www.npmjs.com/package/@mdreal/nestjs-grammy"><img alt="npm version" src="https://img.shields.io/npm/v/@mdreal/nestjs-grammy?color=cb3837&label=npm"></a>
+  <a href="https://github.com/MDReal32/nestjs-bots/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MDReal32/nestjs-bots/actions/workflows/ci.yml/badge.svg?branch=master"></a>
+  <a href="https://www.npmjs.com/package/@mdreal/nestjs-grammy"><img alt="Downloads" src="https://img.shields.io/npm/dw/@mdreal/nestjs-grammy?color=555"></a>
+  <img alt="NestJS 10, 11, 12" src="https://img.shields.io/badge/NestJS-10%20%7C%2011%20%7C%2012-e0234e">
+  <img alt="grammY 1" src="https://img.shields.io/badge/grammY-1.x-009dca">
+  <img alt="Node.js" src="https://img.shields.io/node/v/@mdreal/nestjs-grammy?color=5fa04e">
+  <img alt="Types included" src="https://img.shields.io/badge/types-included-3178c6">
+  <a href="./LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-2ea44f"></a>
+</p>
 
-`TelegramModule` creates a grammY `Bot` for each registration and starts it with long polling, or prepares it for a
-webhook. At bootstrap it binds the decorated methods of your providers to the bot, and publishes commands that have
-a description to Telegram's command menu.
+<p align="center">
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="#handlers"><b>Handlers</b></a> ·
+  <a href="#webhooks"><b>Webhooks</b></a> ·
+  <a href="#options"><b>Options</b></a> ·
+  <a href="#testing"><b>Testing</b></a> ·
+  <a href="#troubleshooting"><b>Troubleshooting</b></a> ·
+  <a href="https://github.com/MDReal32/nestjs-bots"><b>Monorepo</b></a>
+</p>
 
-## Installation
+## Features
+
+|                           |                                                                                                                                                            |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Decorated handlers**    | `@Command`, `@Hears`, `@On`, `@KeyboardCallback` and `@Conversation` on the methods of any Nest provider.                                                  |
+| **Command menu for free** | Commands with a `description` are published to Telegram's menu at bootstrap; `isHidden` keeps admin commands out.                                          |
+| **Many bots, one app**    | Register any number of named bots; `@Scope` and `@Scopes` decide which bot runs which handlers.                                                            |
+| **Dependency injection**  | `@InjectBot`, `@InjectApi`, `@InjectWebhook` and `@InjectOptions` by bot name, in any service.                                                             |
+| **Polling or webhook**    | Long polling with `@grammyjs/runner`, or a webhook that checks Telegram's secret token and works with Nest's body parser.                                  |
+| **Middlewares**           | grammY middlewares for the whole bot, per class or per handler with `@Use`; a built-in per-user rate limiter.                                              |
+| **Conversations**         | `@grammyjs/conversations` wired up for you, with your own storage and plugins.                                                                             |
+| **Clean shutdown**        | `app.close()` stops polling and finishes the updates in progress.                                                                                          |
+| **Testing toolkit**       | [`@mdreal/nestjs-grammy-testing`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-grammy-testing) runs your handlers without Telegram. |
+
+## Quick start
+
+### 1. Install
 
 ```bash
 npm install @mdreal/nestjs-grammy
 ```
 
-- **Peer dependencies:** `@nestjs/common` and `@nestjs/core` 10, 11 or 12, and `reflect-metadata`.
-- **grammY** comes with the package.
-- **Conversations (optional):** install `@grammyjs/conversations` 2 to use `@Conversation()`.
+grammY comes with the package. Your app needs `@nestjs/common` and `@nestjs/core` 10, 11 or 12, and
+`reflect-metadata`. For `@Conversation()`, also install `@grammyjs/conversations` 2.
 
-## Quick start
+### 2. Register the bot
+
+Create a bot with [@BotFather](https://t.me/BotFather), then pass its token to `TelegramModule`:
 
 ```ts
 import { Module } from "@nestjs/common";
@@ -36,6 +69,8 @@ import { BotHandlers } from "./bot.handlers";
 })
 export class AppModule {}
 ```
+
+### 3. Write handlers
 
 ```ts
 import type { Context } from "grammy";
@@ -68,7 +103,10 @@ export class BotHandlers {
 }
 ```
 
-`/start` and `/help` appear in the command menu. `/secret` works, but it is not listed there.
+### 4. Run
+
+Start the app as usual. The bot starts polling, `/start` and `/help` appear in its command menu, and `/secret`
+works without being listed.
 
 ## Handlers
 
@@ -88,16 +126,12 @@ Decorate the methods of any provider. They bind to every bot, or only to the bot
 A handler is called with grammY's `(ctx, next)`. To choose the arguments, use parameter decorators: `@Ctx()` gives
 the context and `@Args()` gives `[ctx, next]`. Once a handler uses one, every parameter needs one.
 
-`@Scope`, `@Scopes`, `@Hears`, `@Use`, `@Ctx` and `@Args` come from
-[`@mdreal/nestjs-bots`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-bots) and are re-exported here, so
-they work the same way on every platform.
-
 ```ts
 import { type Context, InlineKeyboard, type MiddlewareFn } from "grammy";
 
 import { Injectable } from "@nestjs/common";
 
-import { Command, Ctx, KeyboardCallback, On, Use } from "@mdreal/nestjs-grammy";
+import { Ctx, KeyboardCallback, On, Use } from "@mdreal/nestjs-grammy";
 
 const logUpdates: MiddlewareFn<Context> = async (ctx, next) => {
   console.log("update", ctx.update.update_id);
@@ -120,6 +154,11 @@ export class PhotoHandlers {
   }
 }
 ```
+
+> [!NOTE]
+> `@Scope`, `@Scopes`, `@Hears`, `@Use`, `@Ctx` and `@Args` come from
+> [`@mdreal/nestjs-bots`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-bots) and are
+> re-exported here, so they work the same way in the Discord module.
 
 ### Conversations
 
@@ -156,8 +195,9 @@ export class SignupHandlers {
 ## Multiple bots
 
 ```ts
-import { Injectable, Module } from "@nestjs/common";
 import type { Context } from "grammy";
+
+import { Injectable, Module } from "@nestjs/common";
 
 import { Command, Scope, TelegramModule } from "@mdreal/nestjs-grammy";
 
@@ -235,6 +275,17 @@ TelegramModule.forRoot({
   `X-Telegram-Bot-Api-Secret-Token` header doesn't match, so only Telegram can deliver updates.
 - **Polling bots:** `@InjectWebhook(name)` is `undefined` for a bot that polls.
 
+> [!TIP]
+> Always set `secret_token` for a public webhook URL. Without it, anyone who finds the URL can send your bot
+> updates.
+
+## Shutdown
+
+`app.close()` stops every bot, and so does a signal once `app.enableShutdownHooks()` is on:
+
+- **Polling bots** stop fetching updates and finish the updates in progress.
+- **Webhook bots** keep their webhook, so Telegram holds new updates until the app starts again.
+
 ## Injection
 
 | Decorator              | Token                       | Value                                   |
@@ -269,7 +320,7 @@ export class NotificationsService {
 | `token`         | `string`                                | Bot token from [@BotFather](https://t.me/BotFather)                                   |
 | `mode`          | `"auto" \| "polling" \| "webhook"`      | `"auto"` (default) uses a webhook when `webhook.url` is set, and polling otherwise    |
 | `polling`       | `PollingOptions`                        | grammY polling options                                                                |
-| `webhook`       | `{ url } & setWebhook options`          | Webhook URL and `setWebhook` options                                                  |
+| `webhook`       | `{ url } & setWebhook options`          | Webhook URL and `setWebhook` options, including `secret_token`                        |
 | `apiPlugins`    | `((api: Api) => void)[]`                | Configure `bot.api`, e.g. `api => api.config.use(autoRetry())`                        |
 | `rateLimit`     | `{ enabled, windowMs, max, key }`       | In-memory limiter: by default 20 updates per user per 10 s; extra updates are dropped |
 | `middlewares`   | `MiddlewareFn[]`                        | grammY middlewares for every update, after the rate limiter                           |
@@ -278,27 +329,90 @@ export class NotificationsService {
 | `onError`       | `(err: unknown, ctx?: Context) => void` | Errors thrown by middlewares and handlers; without it they are logged                 |
 | `onStart`       | `(info: { name, mode }) => void`        | Called once the bot polls or its webhook is set                                       |
 
-**Order:** `apiPlugins` run first, then the rate limiter, `middlewares`, the conversations middleware and the
-decorated handlers. While polling, updates from the same chat and user are handled one at a time
-(`@grammyjs/runner`'s `sequentialize`).
+<details>
+<summary><b>The order an update goes through</b></summary>
 
-## Shutdown
+1. `apiPlugins` configure `bot.api` once, at startup.
+2. The rate limiter, when `rateLimit.enabled` is set.
+3. Your `middlewares`.
+4. While polling: `@grammyjs/runner`'s `sequentialize`, so updates from the same chat and user are handled one at
+   a time.
+5. The `conversations()` middleware, when a bot has a `@Conversation()` handler.
+6. The decorated handlers, each behind its class and method `@Use` middlewares.
 
-`app.close()` stops every bot, and so does a signal once `app.enableShutdownHooks()` is on:
-
-- **Polling bots** stop fetching updates and finish the updates in progress.
-- **Webhook bots** keep their webhook, so Telegram holds new updates until the app starts again.
-
-## Limitations
-
-- **Rate limiter:** it is per process, so instances behind a load balancer each keep their own counts.
+</details>
 
 ## Testing
 
 [`@mdreal/nestjs-grammy-testing`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-grammy-testing)
 sends updates through the real bot pipeline, records Bot API calls without hitting Telegram, and adds matchers such
-as `toHaveRepliedWithText`.
+as `toHaveRepliedWithText`:
+
+```ts
+const tester = moduleRef.get(GrammyBotTester);
+await tester.sendCommand("start");
+
+expect(tester).toHaveRepliedWithText("Welcome!");
+```
+
+## Troubleshooting
+
+<details>
+<summary><b>A command works but doesn't show in the command menu</b></summary>
+
+Only commands with a `description` are published, and `isHidden: true` keeps a command out of the menu. Telegram
+apps can cache the menu, so you may need to reopen the chat after a restart.
+
+</details>
+
+<details>
+<summary><b>Telegram reports <code>401</code> for my webhook</b></summary>
+
+The `X-Telegram-Bot-Api-Secret-Token` header doesn't match `webhook.secret_token`. The module sets the webhook with
+the current secret at every start, so make sure every instance of the app runs with the same secret.
+
+</details>
+
+<details>
+<summary><b>Bootstrap fails: <i>Optional peer "@grammyjs/conversations" is required</i></b></summary>
+
+A provider has a `@Conversation()` handler, but the conversations plugin isn't installed. Run
+`npm install @grammyjs/conversations`.
+
+</details>
+
+<details>
+<summary><b>Bootstrap fails: <i>parameter N of … has no decorator</i></b></summary>
+
+A handler uses parameter decorators for some of its parameters but not all. Decorate every parameter, using
+`@Ctx()` for the context, or none of them.
+
+</details>
+
+<details>
+<summary><b>Some updates are ignored under load</b></summary>
+
+The rate limiter drops updates over `max` per `windowMs` for each key, the user by default. Raise the limits, change
+`key`, or turn it off. It counts per process, so instances behind a load balancer each keep their own counts.
+
+</details>
+
+## Packages
+
+| Package                                                                                                                 | For                                    |
+| ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| **`@mdreal/nestjs-grammy`**                                                                                             | Telegram bots (this package)           |
+| [`@mdreal/nestjs-grammy-testing`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-grammy-testing)   | Testing Telegram bots                  |
+| [`@mdreal/nestjs-discord`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord)                 | Discord bots                           |
+| [`@mdreal/nestjs-discord-testing`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord-testing) | Testing Discord bots                   |
+| [`@mdreal/nestjs-bots`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-bots)                       | The shared core, for adding a platform |
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome in the
+[monorepo](https://github.com/MDReal32/nestjs-bots): open an
+[issue](https://github.com/MDReal32/nestjs-bots/issues/new) first to discuss a larger change.
 
 ## License
 
-Licensed under the [Apache License 2.0](./LICENSE).
+[Apache License 2.0](./LICENSE). Copyright © 2025 [MDReal](https://github.com/MDReal32).

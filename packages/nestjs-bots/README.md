@@ -1,22 +1,51 @@
-# @mdreal/nestjs-bots
+<h1 align="center">@mdreal/nestjs-bots</h1>
 
-[![npm version](https://img.shields.io/npm/v/@mdreal/nestjs-bots)](https://www.npmjs.com/package/@mdreal/nestjs-bots)
-[![Downloads](https://img.shields.io/npm/dw/@mdreal/nestjs-bots)](https://www.npmjs.com/package/@mdreal/nestjs-bots)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](./LICENSE)
+<p align="center">
+  <b>The shared core of the NestJS bot modules.</b><br>
+  The module factory, registry, shared decorators and binder helpers that the Telegram and Discord<br>
+  modules are built on, so that every platform behaves the same way.
+</p>
 
-> The platform-neutral core of the NestJS bot modules: the module factory, registry, shared decorators and binder
-> helpers that every platform package builds on.
+<p align="center">
+  <a href="https://www.npmjs.com/package/@mdreal/nestjs-bots"><img alt="npm version" src="https://img.shields.io/npm/v/@mdreal/nestjs-bots?color=cb3837&label=npm"></a>
+  <a href="https://github.com/MDReal32/nestjs-bots/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MDReal32/nestjs-bots/actions/workflows/ci.yml/badge.svg?branch=master"></a>
+  <a href="https://www.npmjs.com/package/@mdreal/nestjs-bots"><img alt="Downloads" src="https://img.shields.io/npm/dw/@mdreal/nestjs-bots?color=555"></a>
+  <img alt="NestJS 10, 11, 12" src="https://img.shields.io/badge/NestJS-10%20%7C%2011%20%7C%2012-e0234e">
+  <img alt="Node.js" src="https://img.shields.io/node/v/@mdreal/nestjs-bots?color=5fa04e">
+  <img alt="Types included" src="https://img.shields.io/badge/types-included-3178c6">
+  <a href="./LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-2ea44f"></a>
+</p>
 
-**Building a bot? You don't need this package directly.** Install a platform package. It depends on this one and
-re-exports everything an application uses:
+<p align="center">
+  <a href="#1-the-module-createbotsmodule"><b>Module</b></a> ·
+  <a href="#2-the-registry-botsregistry"><b>Registry</b></a> ·
+  <a href="#3-the-shared-decorators"><b>Decorators</b></a> ·
+  <a href="#4-the-binder-helpers"><b>Binder</b></a> ·
+  <a href="#utilities"><b>Utilities</b></a> ·
+  <a href="https://github.com/MDReal32/nestjs-bots"><b>Monorepo</b></a>
+</p>
 
-- [`@mdreal/nestjs-grammy`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-grammy) for Telegram;
-- [`@mdreal/nestjs-discord`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord) for Discord.
+> [!TIP]
+> **Building a bot? You don't need this package directly.** Install a platform package. It depends on this one and
+> re-exports everything an application uses:
+> [`@mdreal/nestjs-grammy`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-grammy) for Telegram,
+> [`@mdreal/nestjs-discord`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord) for Discord.
 
-This README is for adding a platform. Building a platform on this core gives it the same module API, injection,
-scoping and decorators as the others.
+This README is for adding a platform.
 
+> [!NOTE]
 > **Status:** `0.x`. The API can change between minor versions while platforms are added.
+
+## Features
+
+|                       |                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| **One module API**    | `createBotsModule` gives a platform `forRoot` and `forRootAsync`, with named bots and exported tokens. |
+| **A registry**        | Named bot entries, duplicate-name errors, and a guard so handlers never bind to a bot twice.           |
+| **Shared decorators** | `@Scope`, `@Scopes`, `@Hears`, `@Use`, `@Ctx` and `@Args` mean the same on every platform.             |
+| **Binder helpers**    | Discovery, scoping, middleware composition and argument building, with the same rules everywhere.      |
+| **Fail at bootstrap** | Unsupported or missing parameter decorators fail when handlers bind, not on the first event.           |
+| **Small utilities**   | Branded injection tokens and a level-filtered Nest logger per bot.                                     |
 
 ## Installation
 
@@ -179,6 +208,22 @@ logger.warn("rate limited"); // logged with the "ChatBot:main" context
 - **`cfg` is `true`:** logs at `"info"` level.
 - **`cfg` is an object:** `enabled` defaults to `true` and `level` to `"info"`.
 
+## Packages
+
+| Package                                                                                                                 | For                                                   |
+| ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| [`@mdreal/nestjs-grammy`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-grammy)                   | Telegram bots                                         |
+| [`@mdreal/nestjs-grammy-testing`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-grammy-testing)   | Testing Telegram bots                                 |
+| [`@mdreal/nestjs-discord`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord)                 | Discord bots                                          |
+| [`@mdreal/nestjs-discord-testing`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord-testing) | Testing Discord bots                                  |
+| **`@mdreal/nestjs-bots`**                                                                                               | The shared core, for adding a platform (this package) |
+
+## Contributing
+
+Adding a platform? Open an [issue](https://github.com/MDReal32/nestjs-bots/issues/new) in the
+[monorepo](https://github.com/MDReal32/nestjs-bots) first: the Telegram and Discord modules are the reference
+implementations, and a new platform lives next to them.
+
 ## License
 
-Licensed under the [Apache License 2.0](./LICENSE).
+[Apache License 2.0](./LICENSE). Copyright © 2026 [MDReal](https://github.com/MDReal32).

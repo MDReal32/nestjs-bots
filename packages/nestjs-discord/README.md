@@ -1,31 +1,66 @@
-# @mdreal/nestjs-discord
+<h1 align="center">@mdreal/nestjs-discord</h1>
 
-[![npm version](https://img.shields.io/npm/v/@mdreal/nestjs-discord)](https://www.npmjs.com/package/@mdreal/nestjs-discord)
-[![Downloads](https://img.shields.io/npm/dw/@mdreal/nestjs-discord)](https://www.npmjs.com/package/@mdreal/nestjs-discord)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](./LICENSE)
+<p align="center">
+  <b>Discord bots for NestJS, built on discord.js.</b><br>
+  Slash commands, context menus, buttons, select menus, modals and gateway events<br>
+  as decorated methods of your providers, with commands registered for you.
+</p>
 
-> Discord bots for NestJS, built on [discord.js](https://discord.js.org): slash commands, components and events as
-> decorated methods of your providers.
+<p align="center">
+  <a href="https://www.npmjs.com/package/@mdreal/nestjs-discord"><img alt="npm version" src="https://img.shields.io/npm/v/@mdreal/nestjs-discord?color=cb3837&label=npm"></a>
+  <a href="https://github.com/MDReal32/nestjs-bots/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MDReal32/nestjs-bots/actions/workflows/ci.yml/badge.svg?branch=master"></a>
+  <a href="https://www.npmjs.com/package/@mdreal/nestjs-discord"><img alt="Downloads" src="https://img.shields.io/npm/dw/@mdreal/nestjs-discord?color=555"></a>
+  <img alt="NestJS 10, 11, 12" src="https://img.shields.io/badge/NestJS-10%20%7C%2011%20%7C%2012-e0234e">
+  <img alt="discord.js 14.22+" src="https://img.shields.io/badge/discord.js-14.22%2B-5865f2">
+  <img alt="Node.js" src="https://img.shields.io/node/v/@mdreal/nestjs-discord?color=5fa04e">
+  <img alt="Types included" src="https://img.shields.io/badge/types-included-3178c6">
+  <a href="./LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-2ea44f"></a>
+</p>
 
-`DiscordModule` creates a discord.js `Client` for each registration and logs it in during bootstrap, so the client
-is ready before your providers start. It then binds your decorated handlers, registers your application commands
-with Discord, and destroys the clients when the application shuts down.
+<p align="center">
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="#commands"><b>Commands</b></a> ·
+  <a href="#components"><b>Components</b></a> ·
+  <a href="#events-and-messages"><b>Events</b></a> ·
+  <a href="#options"><b>Options</b></a> ·
+  <a href="#testing"><b>Testing</b></a> ·
+  <a href="#troubleshooting"><b>Troubleshooting</b></a> ·
+  <a href="https://github.com/MDReal32/nestjs-bots"><b>Monorepo</b></a>
+</p>
 
-Option and data types are discord.js's own (`ChatInputApplicationCommandData`, `ClientEvents` and others), so
-everything you know from discord.js applies.
-
+> [!NOTE]
 > **Status:** `0.x`. The API can change between minor versions.
 
-## Installation
+## Features
+
+|                          |                                                                                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Every interaction**    | `@SlashCommand`, `@SubCommand`, `@UserCommand`, `@MessageCommand`, `@Autocomplete`, buttons, select menus and modals.                                   |
+| **Commands registered**  | Decorated commands are registered with Discord at bootstrap, globally or per guild. Conflicts fail before going live.                                   |
+| **Events and messages**  | `@On` and `@Once` for any client event, `@Hears` for message text.                                                                                      |
+| **Typed parameters**     | `@Option("user")`, `@Values()`, `@Field("note")`, `@Member()` and more, with the types of discord.js.                                                   |
+| **Many bots, one app**   | Register any number of named bots; `@Scope` and `@Scopes` decide which bot runs which handlers.                                                         |
+| **Dependency injection** | `@InjectClient`, `@InjectRest` and `@InjectOptions` by bot name, in any service.                                                                        |
+| **Managed lifecycle**    | Clients are logged in and ready before your app starts, and destroyed on shutdown.                                                                      |
+| **Middlewares**          | `@Use` per class or per handler, e.g. a permission check in front of a whole set of commands.                                                           |
+| **Testing toolkit**      | [`@mdreal/nestjs-discord-testing`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord-testing) runs your bots without Discord. |
+
+## Quick start
+
+### 1. Install
 
 ```bash
 npm install @mdreal/nestjs-discord discord.js
 ```
 
-Peer dependencies: `discord.js` 14.22 or later, `@nestjs/common` and `@nestjs/core` 10, 11 or 12, and
+Your app needs `discord.js` 14.22 or later, `@nestjs/common` and `@nestjs/core` 10, 11 or 12, and
 `reflect-metadata`.
 
-## Quick start
+### 2. Register the bot
+
+Create an application in the [Discord developer portal](https://discord.com/developers/applications), add a bot,
+and invite it to your server with the `bot` and `applications.commands` scopes. Then pass its token to
+`DiscordModule`:
 
 ```ts
 import { Module } from "@nestjs/common";
@@ -48,6 +83,10 @@ import { PingCommands } from "./ping.commands";
 export class AppModule {}
 ```
 
+`DiscordModule.IntentBits` is discord.js's `GatewayIntentBits`, so you don't need a separate import.
+
+### 3. Write a command
+
 ```ts
 import type { ChatInputCommandInteraction } from "discord.js";
 
@@ -64,8 +103,10 @@ export class PingCommands {
 }
 ```
 
-At bootstrap `/ping` is registered with Discord, and from then on every `/ping` calls `onPing`.
-`DiscordModule.IntentBits` is discord.js's `GatewayIntentBits`, so you don't need a separate import.
+### 4. Run
+
+Start the app as usual. The bot logs in, `/ping` is registered with Discord, and from then on every `/ping` calls
+`onPing`.
 
 ## Commands
 
@@ -199,10 +240,10 @@ export class CommunityEvents {
   from bots are ignored.
 - **Intents for messages:** handling messages needs the `GuildMessages` or `DirectMessages` intent. Reading their
   content in guilds also needs `MessageContent`, except for messages that mention the bot.
-- **Privileged intents:** `GuildMembers`, `GuildPresences` and `MessageContent` must also be enabled in the Discord
-  developer portal.
-- **The ready event:** bots are ready before handlers bind, so `clientReady` has already fired. Use the `onReady`
-  option instead.
+
+> [!IMPORTANT]
+> `GuildMembers`, `GuildPresences` and `MessageContent` are privileged intents: enable them for the application in
+> the Discord developer portal too, or login fails.
 
 ## Parameters
 
@@ -244,9 +285,10 @@ export class StaffCommands {}
 - **`@Scope(name)` and `@Scopes(names)`:** bind a class's handlers to those bots only. A class without them binds to
   every bot.
 
-`@Scope`, `@Scopes`, `@Hears`, `@Use`, `@Ctx` and `@Args` come from
-[`@mdreal/nestjs-bots`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-bots) and work the same as in the
-Telegram module.
+> [!NOTE]
+> `@Scope`, `@Scopes`, `@Hears`, `@Use`, `@Ctx` and `@Args` come from
+> [`@mdreal/nestjs-bots`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-bots) and work the same
+> as in the Telegram module.
 
 ## Multiple bots and async configuration
 
@@ -320,13 +362,91 @@ export class AnnouncementsService {
 
 ## Testing
 
-[`@mdreal/nestjs-discord-testing`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord-testing) runs
-your bots without a gateway connection. It provides an in-memory REST API, simulated interactions and matchers such
-as `toHaveReplied`.
+[`@mdreal/nestjs-discord-testing`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord-testing)
+runs your bots without a gateway connection. It provides an in-memory REST API, simulated interactions and matchers
+such as `toHaveReplied`:
+
+```ts
+const tester = moduleRef.get(DiscordBotTester);
+await tester.slashCommand("ping");
+
+expect(tester).toHaveReplied("pong");
+```
 
 To wait in your own tests, `waitForDiscordHandlers(client)` resolves once all of a client's running handlers have
 finished.
 
+## Troubleshooting
+
+<details>
+<summary><b>Login fails with <i>Used disallowed intents</i></b></summary>
+
+The bot asks for a privileged intent (`GuildMembers`, `GuildPresences` or `MessageContent`) that isn't enabled for
+the application. Turn it on in the developer portal, under **Bot → Privileged Gateway Intents**, or remove it from
+`intents`.
+
+</details>
+
+<details>
+<summary><b><code>@Hears</code> never runs</b></summary>
+
+- **Intents:** the bot needs `GuildMessages` for servers or `DirectMessages` for DMs.
+- **Content:** in servers it also needs `MessageContent`, unless the message mentions the bot.
+- **DMs:** discord.js needs `clientOptions: { partials: [Partials.Channel] }` to emit them.
+- **Bots:** messages from bots are ignored.
+
+</details>
+
+<details>
+<summary><b>Discord shows <i>The application did not respond</i></b></summary>
+
+An interaction must be answered within 3 seconds. For slow work, call `interaction.deferReply()` first, then
+`interaction.editReply()` when you're done. Check `onError` or the logs too: a handler that throws never answers.
+
+</details>
+
+<details>
+<summary><b>A command doesn't appear in Discord</b></summary>
+
+- **Registration:** commands are registered at bootstrap unless `syncCommands: false` is set.
+- **Guild commands:** a command with `guilds` exists only in those servers, and only if the bot was invited with
+  the `applications.commands` scope.
+- **Client cache:** Discord clients cache the command list. Reload the client with Ctrl+R or Cmd+R.
+
+</details>
+
+<details>
+<summary><b>Bootstrap fails: <i>slash command "…" is defined twice</i></b></summary>
+
+Two handlers declare the same command for the same bot. A class without `@Scope` or `@Scopes` binds to every bot,
+so its commands also clash with a scoped class's command of the same name. Scope both classes, or rename one
+command.
+
+</details>
+
+<details>
+<summary><b>A <code>clientReady</code> handler never runs</b></summary>
+
+Bots are ready before handlers bind, so `clientReady` has already fired. Use the `onReady` option instead.
+
+</details>
+
+## Packages
+
+| Package                                                                                                                 | For                                    |
+| ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| [`@mdreal/nestjs-grammy`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-grammy)                   | Telegram bots                          |
+| [`@mdreal/nestjs-grammy-testing`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-grammy-testing)   | Testing Telegram bots                  |
+| **`@mdreal/nestjs-discord`**                                                                                            | Discord bots (this package)            |
+| [`@mdreal/nestjs-discord-testing`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-discord-testing) | Testing Discord bots                   |
+| [`@mdreal/nestjs-bots`](https://github.com/MDReal32/nestjs-bots/tree/master/packages/nestjs-bots)                       | The shared core, for adding a platform |
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome in the
+[monorepo](https://github.com/MDReal32/nestjs-bots): open an
+[issue](https://github.com/MDReal32/nestjs-bots/issues/new) first to discuss a larger change.
+
 ## License
 
-Licensed under the [Apache License 2.0](./LICENSE).
+[Apache License 2.0](./LICENSE). Copyright © 2026 [MDReal](https://github.com/MDReal32).
