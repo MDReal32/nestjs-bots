@@ -203,20 +203,18 @@ With `mode: "auto"` (the default), a bot whose options include `webhook.url` run
 `@InjectWebhook(name)` provides a Node.js HTTP handler for your route:
 
 ```ts
-import type { IncomingMessage, ServerResponse } from "node:http";
+import type { ServerResponse } from "node:http";
 
 import { Controller, Post, Req, Res } from "@nestjs/common";
 
-import { InjectWebhook } from "@mdreal/nestjs-grammy";
-
-type WebhookHandler = (req: IncomingMessage, res: ServerResponse) => Promise<void>;
+import { type HttpWebhookCallback, InjectWebhook, type WebhookRequest } from "@mdreal/nestjs-grammy";
 
 @Controller("telegram")
 export class TelegramWebhookController {
-  constructor(@InjectWebhook("main") private readonly handleUpdate: WebhookHandler) {}
+  constructor(@InjectWebhook("main") private readonly handleUpdate: HttpWebhookCallback) {}
 
   @Post()
-  receive(@Req() req: IncomingMessage, @Res() res: ServerResponse) {
+  receive(@Req() req: WebhookRequest, @Res() res: ServerResponse) {
     return this.handleUpdate(req, res);
   }
 }
@@ -228,12 +226,11 @@ TelegramModule.forRoot({
   token: process.env.TELEGRAM_TOKEN!,
   webhook: { url: "https://example.com/telegram", secret_token: process.env.TELEGRAM_WEBHOOK_SECRET }
 });
-
-const app = await NestFactory.create(AppModule, { bodyParser: false });
 ```
 
-- **Raw body:** the handler reads the raw request body, so the app must not parse it first. Pass
-  `bodyParser: false` as above.
+- **Body parsing:** the handler takes the request as it comes. That can be the raw stream, or a body that a parser
+  already read into `req.body` (an object, a `Buffer` or a string, as `express.json()`, `express.raw()` and
+  `express.text()` leave it). Nest's default body parser can stay on.
 - **Secret token:** with `webhook.secret_token`, the handler answers `401` to requests whose
   `X-Telegram-Bot-Api-Secret-Token` header doesn't match, so only Telegram can deliver updates.
 - **Polling bots:** `@InjectWebhook(name)` is `undefined` for a bot that polls.

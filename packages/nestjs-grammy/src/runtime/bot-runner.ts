@@ -21,6 +21,7 @@ import { makeTelegramLogger } from "../logging/make-telegram-logger";
 import { makeRateLimit } from "../rate-limit/make-rate-limit";
 import type { BotEntry, HttpWebhookCallback, TelegramBotsRegistry } from "../registry";
 import type { BotInstanceOptions } from "../types";
+import { nodeHttpWebhookAdapter } from "./node-http-webhook-adapter";
 import { resolveMode } from "./resolve-mode";
 import type { RunnerMode } from "./runner-mode";
 
@@ -172,7 +173,7 @@ export class TelegramBotRunner<C extends GrammyContext = GrammyContext> {
    */
   private async prepareWebhook() {
     const webhook = this.opts.webhook;
-    this.callback = webhookCallback(this.bot, "http", { secretToken: webhook?.secret_token });
+    this.callback = webhookCallback(this.bot, nodeHttpWebhookAdapter, { secretToken: webhook?.secret_token });
 
     if (webhook?.url) {
       const { url, ...rest } = webhook;

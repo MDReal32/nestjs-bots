@@ -2981,6 +2981,7 @@ __metadata:
     "@microsoft/api-extractor": "npm:^7.60.1"
     "@nestjs/common": "npm:^12.5.0"
     "@nestjs/core": "npm:^12.5.0"
+    "@nestjs/platform-express": "npm:^12.5.0"
     "@nestjs/testing": "npm:^12.5.0"
     "@swc/core": "npm:^1.16.22"
     "@swc/helpers": "npm:^0.5.24"

@@ -60,6 +60,7 @@
     "@microsoft/api-extractor": "^7.60.1",
     "@nestjs/common": "^12.5.0",
     "@nestjs/core": "^12.5.0",
+    "@nestjs/platform-express": "^12.5.0",
     "@nestjs/testing": "^12.5.0",
     "@swc/core": "^1.16.22",
     "@types/node": "^24.19.2",

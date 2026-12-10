@@ -20,46 +20,17 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
 
-import type { Api, Context, MiddlewareFn } from "grammy";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Test, type TestingModule } from "@nestjs/testing";
 
 import { type BotInstanceOptions, TelegramModule, TG_WEBHOOK_CALLBACK } from "../src/main";
-
-interface TelegramCall {
-  readonly method: string;
-  readonly payload: unknown;
-}
+import { fakeTelegram } from "./support/fake-telegram";
+import { recordUpdates } from "./support/record-updates";
+import type { TelegramCall } from "./support/telegram-call";
+import { textUpdate } from "./support/text-update";
 
 type WebhookHandler = (req: IncomingMessage, res: ServerResponse) => Promise<void>;
-
-const BOT_INFO = { id: 1, is_bot: true, first_name: "Test", username: "test_bot" };
-
-const fakeTelegram = (calls: TelegramCall[]) => (api: Api) => {
-  api.config.use(async (_prev, method, payload) => {
-    calls.push({ method, payload });
-    if (method === "getMe") {
-      return { ok: true, result: BOT_INFO } as never;
-    }
-    if (method === "getUpdates") {
-      await sleep(5);
-      return { ok: true, result: [] } as never;
-    }
-    return { ok: true, result: true } as never;
-  });
-};
-
-const textUpdate = (updateId: number) => ({
-  update_id: updateId,
-  message: {
-    message_id: updateId,
-    date: 0,
-    chat: { id: 7, type: "private", first_name: "Ann" },
-    from: { id: 7, is_bot: false, first_name: "Ann" },
-    text: "hi"
-  }
-});
 
 describe("TelegramModule runtime", () => {
   let moduleRef: TestingModule | undefined;
@@ -91,12 +62,6 @@ describe("TelegramModule runtime", () => {
       });
   };
 
-  const recordUpdates = (handled: number[]): MiddlewareFn<Context> => {
-    return async ctx => {
-      handled.push(ctx.update.update_id);
-    };
-  };
-
   it("rejects webhook requests without the configured secret_token", async () => {
     const calls: TelegramCall[] = [];
     const handled: number[] = [];
@@ -126,7 +91,7 @@ describe("TelegramModule runtime", () => {
       name: "open-hook",
       token: "1:test",
       mode: "webhook",
-      apiPlugins: [fakeTelegram([])],
+      apiPlugins: [fakeTelegram()],
       middlewares: [recordUpdates(handled)]
     });
     const send = await serveWebhook(ref.get<WebhookHandler>(TG_WEBHOOK_CALLBACK("open-hook")));

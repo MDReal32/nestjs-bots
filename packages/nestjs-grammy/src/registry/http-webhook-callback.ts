@@ -13,7 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import type { IncomingMessage, ServerResponse } from "node:http";
+import type { ServerResponse } from "node:http";
+
+import type { WebhookRequest } from "./webhook-request";
 
 /**
  * `HttpWebhookCallback`
@@ -21,7 +23,8 @@ import type { IncomingMessage, ServerResponse } from "node:http";
  * The standard Node.js HTTP handler signature used by grammY when
  * running in **webhook mode**.
  *
- * - Accepts a Node `IncomingMessage` and `ServerResponse`.
+ * - Accepts a Node request, raw or with a body a parser already read (see `WebhookRequest`),
+ *   and its `ServerResponse`.
  * - Returns a `Promise<void>`, so it can be awaited or used in async contexts.
  *
  * Typically passed to HTTP frameworks (like Express, Fastify, Nest’s
@@ -29,8 +32,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
  *
  * @example
  * ```ts
- * const callback: HttpWebhookCallback = bot.webhookCallback("http");
- * http.createServer(callback).listen(3000);
+ * constructor(@InjectWebhook("main") private readonly handleUpdate: HttpWebhookCallback) {}
  * ```
  */
-export type HttpWebhookCallback = (req: IncomingMessage, res: ServerResponse) => Promise<void>;
+export type HttpWebhookCallback = (req: WebhookRequest, res: ServerResponse) => Promise<void>;
