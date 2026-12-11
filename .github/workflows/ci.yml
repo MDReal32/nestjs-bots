@@ -151,8 +151,6 @@ jobs:
           ref: next
           fetch-depth: 0
           fetch-tags: true
-          # Optional RELEASE_TOKEN: a PAT with contents + workflows write, for when GITHUB_TOKEN may not push tags.
-          token: ${{ secrets.RELEASE_TOKEN || github.token }}
 
       - name: Enable Corepack
         run: corepack enable
@@ -188,7 +186,7 @@ jobs:
         # Best effort: versions are resolved from npm, and the tags are backfilled again on the next run.
         run: |
           read -r -a tags <<< "$TAGS"
-          git push origin "${tags[@]}" || echo "::warning::Could not push tags $TAGS; set a RELEASE_TOKEN secret to push them"
+          git push origin "${tags[@]}" || echo "::warning::Could not push tags $TAGS"
         env:
           TAGS: ${{ steps.resolve.outputs.backfilled }}
 
@@ -251,6 +249,6 @@ jobs:
             for tag in "${tags[@]}"; do git tag --force --annotate "$tag" --message "$tag" HEAD; done
             git push origin HEAD:next
           fi
-          git push origin "${tags[@]}" || echo "::warning::Could not push tags; set a RELEASE_TOKEN secret to push them"
+          git push origin "${tags[@]}" || echo "::warning::Could not push tags"
         env:
           PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
