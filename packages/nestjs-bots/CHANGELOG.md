@@ -1,3 +1,13 @@
+## 0.1.2 (2026-12-24)
+
+### 🚀 Features
+
+- **bots:** add isGlobal to forRoot and forRootAsync ([7af1fa9](https://github.com/MDReal32/nestjs-bots/commit/7af1fa9))
+
+### ❤️ Thank You
+
+- MDReal32 @MDReal32
+
 ## 0.1.1 (2026-12-10)
 
 ### 🚀 Features

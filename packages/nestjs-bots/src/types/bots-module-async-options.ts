@@ -42,11 +42,23 @@ export interface BotsModuleAsyncOptions<
   readonly name: string;
 
   /**
-   * A factory function returning the bot options, without `name`.
+   * Registers the bot's module as global, so every module can inject the bot's tokens
+   * (such as `@InjectBot(name)`) without importing the registration.
+   *
+   * It is set here and not in `useFactory`: Nest needs it before the factory runs.
+   *
+   * @default false
+   */
+  readonly isGlobal?: boolean;
+
+  /**
+   * A factory function returning the bot options, without `name` and `isGlobal`.
    *
    * May return the options directly or a `Promise` of them.
    */
-  readonly useFactory: (...deps: InjectInstances<TDeps>) => Promise<Omit<TOptions, "name">> | Omit<TOptions, "name">;
+  readonly useFactory: (
+    ...deps: InjectInstances<TDeps>
+  ) => Promise<Omit<TOptions, "name" | "isGlobal">> | Omit<TOptions, "name" | "isGlobal">;
 
   /**
    * Providers to inject into `useFactory`.

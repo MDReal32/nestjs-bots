@@ -331,11 +331,33 @@ export class NotificationsService {
 }
 ```
 
+### Global registration
+
+The bot's tokens can be injected in the module that imports its registration. To inject them in every module, set
+`isGlobal: true`. With `forRootAsync`, set it next to `name`, not in `useFactory`:
+
+```ts
+TelegramModule.forRoot({ name: "main", token: process.env.TELEGRAM_TOKEN!, isGlobal: true });
+
+// or, with options from a factory:
+TelegramModule.forRootAsync({
+  name: "main",
+  isGlobal: true,
+  imports: [ConfigModule],
+  inject: [ConfigService],
+  useFactory: (config: ConfigService) => ({ token: config.getOrThrow("TELEGRAM_TOKEN") })
+});
+```
+
+Any module can then use `@InjectApi("main")` without importing the registration. Register each bot once: a second
+registration with the same name fails with `bot "main" already exists`.
+
 ## Options
 
 | Option          | Type                                    | Description                                                                           |
 | --------------- | --------------------------------------- | ------------------------------------------------------------------------------------- |
 | `name`          | `string`                                | Unique bot name, used by the injection decorators and `@Scope`                        |
+| `isGlobal`      | `boolean`                               | Make the bot's tokens injectable in every module; `false` by default                  |
 | `token`         | `string`                                | Bot token from [@BotFather](https://t.me/BotFather)                                   |
 | `mode`          | `"auto" \| "polling" \| "webhook"`      | `"auto"` (default) uses a webhook when `webhook.url` is set, and polling otherwise    |
 | `polling`       | `PollingOptions`                        | grammY polling options                                                                |

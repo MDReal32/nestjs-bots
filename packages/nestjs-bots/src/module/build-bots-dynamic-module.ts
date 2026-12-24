@@ -39,7 +39,7 @@ export const buildBotsDynamicModule = <
 >(
   input: BotsDynamicModuleInput<TOptions, TEntry, TRegistry>
 ): DynamicModule => {
-  const { module, definition, name, optionsProvider, imports = [] } = input;
+  const { module, definition, name, optionsProvider, global = false, imports = [] } = input;
   const optionsToken = definition.optionsToken(name);
   const entryToken = definition.entryToken(name);
 
@@ -58,6 +58,7 @@ export const buildBotsDynamicModule = <
   const binderProviders = definition.binder ? [definition.binder] : [];
 
   return {
+    global,
     module,
     imports: [definition.registryModule, DiscoveryModule, ...imports],
     providers: [optionsProvider, entryProvider, ...exposedProviders, ...binderProviders],
