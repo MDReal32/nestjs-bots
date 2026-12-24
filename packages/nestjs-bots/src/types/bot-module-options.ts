@@ -22,4 +22,12 @@
 export interface BotModuleOptions {
   /** Unique bot name. Used to build the bot's injection tokens. */
   readonly name: string;
+
+  /**
+   * Registers the bot's module as global, so every module can inject the bot's tokens
+   * (such as `@InjectBot(name)`) without importing the registration.
+   *
+   * @default false
+   */
+  readonly isGlobal?: boolean;
 }
