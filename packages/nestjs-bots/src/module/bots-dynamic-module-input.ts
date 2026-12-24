@@ -39,6 +39,9 @@ export interface BotsDynamicModuleInput<
   /** Provides the bot's options under `definition.optionsToken(name)`. */
   readonly optionsProvider: Provider;
 
+  /** Registers the module as global, so every module can inject the bot's tokens. */
+  readonly global?: boolean;
+
   /** Extra modules to import, e.g. the ones an async options factory depends on. */
   readonly imports?: ModuleMetadata["imports"];
 }
