@@ -1,3 +1,9 @@
+## 1.1.8 (2026-12-24)
+
+### 🧱 Updated Dependencies
+
+- Updated @mdreal/nestjs-bots to 0.1.2
+
 ## 1.1.7 (2026-12-10)
 
 ### 🚀 Features
