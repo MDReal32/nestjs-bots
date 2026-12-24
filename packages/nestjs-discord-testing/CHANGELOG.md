@@ -1,3 +1,10 @@
+## 0.1.2 (2026-12-24)
+
+### 🧱 Updated Dependencies
+
+- Updated @mdreal/nestjs-discord to 0.1.2
+- Updated @mdreal/nestjs-bots to 0.1.2
+
 ## 0.1.1 (2026-12-10)
 
 ### 🚀 Features

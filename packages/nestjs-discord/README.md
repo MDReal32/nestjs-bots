@@ -339,11 +339,41 @@ export class AnnouncementsService {
 }
 ```
 
+### Global registration
+
+The bot's tokens can be injected in the module that imports its registration. To inject them in every module, set
+`isGlobal: true`. With `forRootAsync`, set it next to `name`, not in `useFactory`:
+
+```ts
+DiscordModule.forRoot({
+  name: "main",
+  token: process.env.DISCORD_TOKEN!,
+  intents: [DiscordModule.IntentBits.Guilds],
+  isGlobal: true
+});
+
+// or, with options from a factory:
+DiscordModule.forRootAsync({
+  name: "main",
+  isGlobal: true,
+  imports: [ConfigModule],
+  inject: [ConfigService],
+  useFactory: (config: ConfigService) => ({
+    token: config.getOrThrow("DISCORD_TOKEN"),
+    intents: [DiscordModule.IntentBits.Guilds]
+  })
+});
+```
+
+Any module can then use `@InjectClient("main")` without importing the registration. Register each bot once: a second
+registration with the same name fails with `bot "main" already exists`.
+
 ## Options
 
 | Option          | Type                                            | Description                                                                      |
 | --------------- | ----------------------------------------------- | -------------------------------------------------------------------------------- |
 | `name`          | `string`                                        | Unique bot name, used by the injection decorators and `@Scope`                   |
+| `isGlobal`      | `boolean`                                       | Make the bot's tokens injectable in every module; `false` by default             |
 | `token`         | `string`                                        | Bot token from the Discord developer portal                                      |
 | `intents`       | `ClientOptions["intents"]`                      | Gateway intents, e.g. `[DiscordModule.IntentBits.Guilds]`                        |
 | `clientOptions` | `Omit<ClientOptions, "intents">`                | Any other discord.js client options: partials, presence, REST and so on          |

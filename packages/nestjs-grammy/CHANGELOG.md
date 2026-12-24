@@ -28,6 +28,12 @@
 
 This was a version bump only for @mdreal/nestjs-grammy to align it with other projects, there were no code changes.
 
+## 1.1.8 (2026-12-24)
+
+### 🧱 Updated Dependencies
+
+- Updated @mdreal/nestjs-bots to 0.1.2
+
 ## 1.1.7 (2026-12-10)
 
 ### 🚀 Features

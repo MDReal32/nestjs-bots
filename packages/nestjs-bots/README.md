@@ -69,13 +69,14 @@ Peer dependencies: `@nestjs/common` and `@nestjs/core` 10, 11 or 12.
 ## 1. The module: `createBotsModule`
 
 `createBotsModule(definition)` returns the base class of a platform module. Its `forRoot(options)` and
-`forRootAsync({ name, useFactory, inject, imports })` each register one named bot and do the shared wiring:
+`forRootAsync({ name, isGlobal, useFactory, inject, imports })` each register one named bot and do the shared wiring:
 
 - import the platform's registry module and Nest's `DiscoveryModule`;
 - provide the bot's options, either the given value or the result of `useFactory` merged with `name`;
 - create the bot once with `createEntry`, and provide its entry;
 - provide and export every value in `exposes`, along with the options token;
-- add the platform's binder, if there is one.
+- add the platform's binder, if there is one;
+- make the module global when `isGlobal` is `true`, so every module can inject the exported tokens.
 
 ```ts
 import { Module } from "@nestjs/common";

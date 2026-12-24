@@ -67,6 +67,7 @@ export const createBotsModule = <TOptions extends BotModuleOptions, TEntry, TReg
         module: this,
         definition,
         name: options.name,
+        global: options.isGlobal,
         optionsProvider: {
           provide: definition.optionsToken(options.name),
           useValue: options
@@ -94,6 +95,7 @@ export const createBotsModule = <TOptions extends BotModuleOptions, TEntry, TReg
         module: this,
         definition,
         name,
+        global: asyncOptions.isGlobal,
         optionsProvider: {
           provide: definition.optionsToken(name),
           inject: [...(asyncOptions.inject ?? [])],
