@@ -1,3 +1,7 @@
+## 2.0.0-next.4 (2026-12-24)
+
+This was a version bump only for @mdreal/nestjs-grammy to align it with other projects, there were no code changes.
+
 ## 2.0.0-next.3 (2026-12-10)
 
 ### 🚀 Features

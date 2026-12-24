@@ -1,3 +1,9 @@
+## 2.0.0-next.4 (2026-12-24)
+
+### 🧱 Updated Dependencies
+
+- Updated @mdreal/nestjs-grammy to 2.0.0-next.4
+
 ## 2.0.0-next.3 (2026-12-10)
 
 ### 🚀 Features
